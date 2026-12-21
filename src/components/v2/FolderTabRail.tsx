@@ -60,12 +60,9 @@ export function FolderTabRail({
     <header className="no-print sticky top-0 z-30">
       {/* Docked Obsidian Spine */}
       <m.div
-        layoutId={reducedMotion ? undefined : "portfolio-box-spine"}
-        transition={
-          reducedMotion
-            ? { duration: 0.15 }
-            : { type: "spring", duration: 0.42, bounce: 0 }
-        }
+        initial={reducedMotion ? false : { y: -56 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", duration: 0.4, bounce: 0 }}
         className="border-b border-sheet/12 bg-obsidian text-sheet"
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:px-10">
@@ -168,25 +165,16 @@ export function FolderTabRail({
                   onKeyDown={(e) => handleKeyDown(e, idx)}
                   className={`relative flex min-h-[44px] shrink-0 cursor-pointer items-baseline gap-2 rounded-t-[8px] px-3.5 py-2.5 text-left transition-all sm:flex-1 sm:justify-between sm:px-4 ${
                     isSelected
-                      ? "-mb-px z-10 border border-b-0 border-obsidian/20 bg-sheet pb-3 text-obsidian shadow-[0_-2px_8px_rgba(17,17,17,0.06)]"
-                      : `${folder.tabBgClass} ${folder.tabInkClass} ${folder.tabBorderClass} border-b-0 opacity-90 hover:opacity-100`
+                      ? `z-10 -mb-px pb-3.5 shadow-[0_-4px_12px_rgba(17,17,17,0.12)] ${folder.tabBgClass} ${folder.tabInkClass} ${folder.tabBorderClass} border-b-0`
+                      : `${folder.tabBgClass} ${folder.tabInkClass} ${folder.tabBorderClass} mt-1.5 border-b-0 opacity-75 saturate-[0.85] hover:mt-0 hover:opacity-100`
                   } ${
                     !isSelected && folder.id === "contact" ? "focus-on-dark" : ""
                   }`}
                 >
-                  {/* Colored top accent strip on selected white tab */}
-                  {isSelected && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-[3px] rounded-t-[8px]"
-                      style={{ backgroundColor: folder.accentHex }}
-                    />
-                  )}
-
                   <span className="flex items-baseline gap-2">
                     <span
                       className={`font-mono text-[11px] font-medium tabular-nums ${
-                        isSelected ? "text-crimson" : folder.tabMetaClass
+                        folder.tabMetaClass
                       }`}
                     >
                       {folder.index}
@@ -199,7 +187,7 @@ export function FolderTabRail({
 
                   <span
                     className={`hidden font-mono text-[10px] tabular-nums lg:inline ${
-                      isSelected ? "text-graphite" : folder.tabMetaClass
+                      folder.tabMetaClass
                     }`}
                   >
                     {folder.mobileStat}

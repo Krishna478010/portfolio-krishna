@@ -1,300 +1,630 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import Image from "next/image";
-import { m, useReducedMotion } from "framer-motion";
+import {
+  m,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
 import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
-import { FOLDERS, type FolderId } from "@/data/folders";
+import { FOLDERS, type FolderId, type FolderMeta } from "@/data/folders";
 import { PORTFOLIO_PROFILE } from "@/data/portfolio";
 import { PROFILE_IMAGE } from "@/data/projectImages";
-import { ArchivalSealSvg, BinderClipSvg } from "@/components/v2/ArchivalArtifacts";
+import {
+  ArchivalSealSvg,
+  BinderClipSvg,
+} from "@/components/v2/ArchivalArtifacts";
 
-interface PortfolioBoxStageProps {
+interface BoxProps {
   onOpenFolder: (folderId: FolderId) => void;
   onOpenFullDossier: () => void;
-  folderButtonRefs: RefObject<Partial<Record<FolderId, HTMLButtonElement | null>>>;
+  folderButtonRefs?: RefObject<
+    Partial<Record<FolderId, HTMLButtonElement | null>>
+  >;
 }
 
+interface SceneConfig {
+  /** Box width, front-wall height, interior depth, folder height (px) */
+  W: number;
+  H: number;
+  D: number;
+  F: number;
+  tabH: number;
+  tilt: number;
+  perspective: number;
+  sceneH: number;
+  worldTop: number;
+  folderZ: number[];
+  liftHover: number;
+}
+
+const DESKTOP: SceneConfig = {
+  W: 820,
+  H: 270,
+  D: 380,
+  F: 360,
+  tabH: 42,
+  tilt: -17,
+  perspective: 1800,
+  sceneH: 600,
+  worldTop: 270,
+  folderZ: [140, 74, 8, -58, -124],
+  liftHover: 64,
+};
+
+const MOBILE: SceneConfig = {
+  W: 330,
+  H: 196,
+  D: 420,
+  F: 295,
+  tabH: 44,
+  tilt: -28,
+  perspective: 1150,
+  sceneH: 590,
+  worldTop: 215,
+  folderZ: [164, 88, 12, -64, -140],
+  liftHover: 0,
+};
+
+/* Depth shading: rear folders sit in the box's shadow */
+const depthShade = (idx: number) => `rgba(0,0,0,${0.04 + idx * 0.07})`;
+
+/* -------------------------------------------------------------------------- */
+/* Shared box shell: floor, back wall, side walls, rim                         */
+/* -------------------------------------------------------------------------- */
+function BoxShell({ c }: { c: SceneConfig }) {
+  const wall = "absolute border border-white/[0.06]";
+  return (
+    <>
+      {/* Floor */}
+      <div
+        aria-hidden="true"
+        className="absolute"
+        style={{
+          width: c.W,
+          height: c.D,
+          left: 0,
+          top: c.H - c.D / 2,
+          transform: "rotateX(90deg)",
+          background: "#0b0b0b",
+        }}
+      />
+      {/* Back wall (inner face) */}
+      <div
+        aria-hidden="true"
+        className={wall}
+        style={{
+          width: c.W,
+          height: c.H,
+          left: 0,
+          top: 0,
+          transform: `translateZ(${-c.D / 2}px)`,
+          background: "linear-gradient(to bottom, #262626, #121212 70%)",
+        }}
+      />
+      {/* Left wall */}
+      <div
+        aria-hidden="true"
+        className={wall}
+        style={{
+          width: c.D,
+          height: c.H,
+          left: (c.W - c.D) / 2,
+          top: 0,
+          transform: `rotateY(-90deg) translateZ(${c.W / 2}px)`,
+          background: "linear-gradient(to right, #0f0f0f, #1f1f1f)",
+        }}
+      />
+      {/* Right wall */}
+      <div
+        aria-hidden="true"
+        className={wall}
+        style={{
+          width: c.D,
+          height: c.H,
+          left: (c.W - c.D) / 2,
+          top: 0,
+          transform: `rotateY(90deg) translateZ(${c.W / 2}px)`,
+          background: "linear-gradient(to left, #0f0f0f, #1f1f1f)",
+        }}
+      />
+      {/* Top rims (wall thickness) */}
+      <div
+        aria-hidden="true"
+        className="absolute"
+        style={{
+          width: c.W,
+          height: 14,
+          left: 0,
+          top: -7,
+          transform: `translateZ(${-c.D / 2 + 7}px) rotateX(90deg)`,
+          background: "#2a2a2a",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute"
+        style={{
+          width: c.D,
+          height: 14,
+          left: (c.W - c.D) / 2,
+          top: -7,
+          transform: `rotateY(-90deg) translateZ(${c.W / 2 - 7}px) rotateX(90deg)`,
+          background: "#2a2a2a",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute"
+        style={{
+          width: c.D,
+          height: 14,
+          left: (c.W - c.D) / 2,
+          top: -7,
+          transform: `rotateY(90deg) translateZ(${c.W / 2 - 7}px) rotateX(90deg)`,
+          background: "#2a2a2a",
+        }}
+      />
+    </>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* A single physical folder standing inside the box                            */
+/* -------------------------------------------------------------------------- */
+function Folder3D({
+  folder,
+  idx,
+  c,
+  variant,
+  lifted,
+  pulling,
+  onHover,
+  onPull,
+  buttonRef,
+}: {
+  folder: FolderMeta;
+  idx: number;
+  c: SceneConfig;
+  variant: "desktop" | "mobile";
+  lifted: boolean;
+  pulling: boolean;
+  onHover: (id: FolderId | null) => void;
+  onPull: (id: FolderId) => void;
+  buttonRef?: (el: HTMLButtonElement | null) => void;
+}) {
+  const reducedMotion = useReducedMotion();
+  const inset = variant === "desktop" ? 18 : 12;
+
+  const tabStyle =
+    variant === "desktop"
+      ? { left: `calc(${idx * 20}% + 4px)`, width: "calc(20% - 8px)" }
+      : idx % 2 === 0
+        ? { left: 0, width: "66%" }
+        : { right: 0, width: "66%" };
+
+  const y = pulling ? -c.F * 0.55 : lifted && !reducedMotion ? -c.liftHover : 0;
+
+  return (
+    <m.button
+      ref={buttonRef}
+      type="button"
+      onClick={() => onPull(folder.id)}
+      onMouseEnter={() => onHover(folder.id)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={(e) => {
+        if (e.currentTarget.matches(":focus-visible")) onHover(folder.id);
+      }}
+      onBlur={() => onHover(null)}
+      aria-label={`Open ${folder.index} ${folder.label} folder — ${folder.teaser}`}
+      initial={false}
+      animate={{ y, opacity: pulling ? 0.9 : 1 }}
+      transition={
+        reducedMotion
+          ? { duration: 0 }
+          : pulling
+            ? { duration: 0.32, ease: [0.4, 0, 0.2, 1] }
+            : { type: "spring", duration: 0.38, bounce: 0 }
+      }
+      className={`group absolute cursor-pointer text-left outline-offset-4 ${
+        folder.id === "contact" ? "focus-on-dark" : ""
+      }`}
+      style={{
+        left: inset,
+        width: c.W - inset * 2,
+        height: c.F,
+        top: c.H - c.F,
+        z: c.folderZ[idx],
+        transformStyle: "preserve-3d",
+      }}
+    >
+      {/* Paper sheets peeking out of the folder */}
+      <span
+        aria-hidden="true"
+        className="absolute rounded-t-[3px] border border-obsidian/10 bg-sheet"
+        style={{
+          top: c.tabH - 12,
+          left: variant === "desktop" ? "8%" : "6%",
+          right: variant === "desktop" ? "10%" : "8%",
+          height: 60,
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="absolute rounded-t-[3px] border border-obsidian/10 bg-[#F3F1EC]"
+        style={{
+          top: c.tabH - 7,
+          left: variant === "desktop" ? "14%" : "12%",
+          right: variant === "desktop" ? "5%" : "4%",
+          height: 60,
+        }}
+      />
+
+      {/* Folder body (front cover) */}
+      <span
+        className={`absolute inset-x-0 bottom-0 rounded-t-[6px] ${folder.tabBgClass} ${folder.tabBorderClass}`}
+        style={{ top: c.tabH - 2 }}
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-t-[6px]"
+          style={{
+            background: `linear-gradient(to bottom, rgba(255,255,255,0.14), rgba(0,0,0,0) 30%), ${depthShade(idx)}`,
+          }}
+        />
+        {variant === "desktop" && (
+          <span className="relative block px-5 pt-3">
+            <span
+              className={`block font-mono text-[11px] font-medium tracking-[0.06em] uppercase transition-opacity duration-200 ${
+                idx === 0 || lifted ? "opacity-100" : "opacity-0"
+              } ${folder.tabMetaClass}`}
+            >
+              {folder.documentTitle}
+            </span>
+            <span
+              className={`mt-1 block text-[13px] leading-snug transition-opacity duration-200 ${
+                lifted ? "opacity-100" : "opacity-0"
+              } ${folder.tabInkClass}`}
+            >
+              {folder.teaser} →
+            </span>
+          </span>
+        )}
+      </span>
+
+      {/* Folder tab ear */}
+      <span
+        className={`absolute top-0 flex items-center justify-between gap-2 rounded-t-[10px] px-3.5 ${folder.tabBgClass} ${folder.tabInkClass} ${folder.tabBorderClass} border-b-0`}
+        style={{ ...tabStyle, height: c.tabH }}
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-t-[10px]"
+          style={{
+            background: `linear-gradient(to bottom, rgba(255,255,255,0.16), rgba(0,0,0,0) 60%), ${depthShade(idx)}`,
+          }}
+        />
+        <span className="relative flex items-baseline gap-2">
+          <span
+            className={`font-mono text-[11px] font-medium tabular-nums ${folder.tabMetaClass}`}
+          >
+            {folder.index}
+          </span>
+          <span className="font-display text-[16px] font-bold tracking-[0.06em] uppercase leading-none">
+            {folder.label}
+          </span>
+        </span>
+        <span
+          className={`relative font-mono text-[10px] tabular-nums ${folder.tabMetaClass}`}
+        >
+          {variant === "desktop" ? `[${folder.keyHint}]` : folder.mobileStat}
+        </span>
+      </span>
+    </m.button>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* The 3D scene: camera, parallax, box shell, folders, front cover             */
+/* -------------------------------------------------------------------------- */
+function ArchiveBoxScene({
+  c,
+  variant,
+  onOpenFolder,
+  onOpenFullDossier,
+  folderButtonRefs,
+}: BoxProps & { c: SceneConfig; variant: "desktop" | "mobile" }) {
+  const reducedMotion = useReducedMotion();
+  const [hoveredId, setHoveredId] = useState<FolderId | null>(null);
+  const [pullingId, setPullingId] = useState<FolderId | null>(null);
+
+  const rotX = useMotionValue(reducedMotion ? c.tilt : c.tilt - 12);
+  const rotY = useMotionValue(0);
+  const springX = useSpring(rotX, { stiffness: 90, damping: 20 });
+  const springY = useSpring(rotY, { stiffness: 90, damping: 20 });
+
+  // Entrance: camera settles down onto the box
+  useEffect(() => {
+    rotX.set(c.tilt);
+  }, [rotX, c.tilt]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || variant === "mobile" || e.pointerType !== "mouse")
+      return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    rotY.set(px * 12);
+    rotX.set(c.tilt - py * 5);
+  };
+
+  const handlePointerLeave = () => {
+    rotY.set(0);
+    rotX.set(c.tilt);
+  };
+
+  const pull = (id: FolderId) => {
+    if (pullingId) return;
+    if (reducedMotion) {
+      onOpenFolder(id);
+      return;
+    }
+    setPullingId(id);
+    window.setTimeout(() => onOpenFolder(id), 300);
+  };
+
+  const isDesktop = variant === "desktop";
+
+  return (
+    <div
+      className="relative mx-auto w-full select-none"
+      style={{
+        height: c.sceneH,
+        perspective: c.perspective,
+        perspectiveOrigin: "50% 18%",
+      }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      {/* Soft contact shadow on the desk */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-[50%]"
+        style={{
+          width: c.W * 1.12,
+          height: isDesktop ? 90 : 60,
+          top: c.worldTop + c.H - (isDesktop ? 36 : 20),
+          background:
+            "radial-gradient(ellipse at center, rgba(17,17,17,0.32), rgba(17,17,17,0) 70%)",
+          filter: "blur(6px)",
+        }}
+      />
+
+      {/* World */}
+      <m.div
+        className="absolute"
+        style={{
+          width: c.W,
+          height: c.H,
+          left: "50%",
+          marginLeft: -c.W / 2,
+          top: c.worldTop,
+          rotateX: springX,
+          rotateY: springY,
+          transformStyle: "preserve-3d",
+        }}
+      >
+        <BoxShell c={c} />
+
+        <div
+          role="group"
+          aria-label="Portfolio section folders"
+          className="absolute inset-0"
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          {FOLDERS.map((folder, idx) => (
+            <Folder3D
+              key={folder.id}
+              folder={folder}
+              idx={idx}
+              c={c}
+              variant={variant}
+              lifted={hoveredId === folder.id}
+              pulling={pullingId === folder.id}
+              onHover={setHoveredId}
+              onPull={pull}
+              buttonRef={
+                isDesktop && folderButtonRefs
+                  ? (el) => {
+                      folderButtonRefs.current[folder.id] = el;
+                    }
+                  : undefined
+              }
+            />
+          ))}
+        </div>
+
+        {/* Front wall = Portfolio cover */}
+        <div
+          className="absolute inset-0 rounded-b-[6px] text-sheet"
+          style={{
+            transform: `translateZ(${c.D / 2}px)`,
+            background:
+              "linear-gradient(to bottom, #1d1d1d 0%, #141414 35%, #0d0d0d 100%)",
+            boxShadow:
+              "inset 0 2px 0 rgba(255,255,255,0.10), inset 0 -24px 40px rgba(0,0,0,0.35)",
+            transformStyle: "preserve-3d",
+          }}
+        >
+          {/* Label-holder thumb notch on the rim */}
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 top-0 h-3 w-20 -translate-x-1/2 rounded-b-full bg-[#050505]"
+          />
+
+          {/* Polaroid clipped onto the box rim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute z-10 rotate-[4deg]"
+            style={
+              isDesktop
+                ? { right: 44, top: -46 }
+                : { right: 18, top: -40 }
+            }
+          >
+            <BinderClipSvg
+              className={`absolute left-1/2 -translate-x-1/2 ${
+                isDesktop ? "-top-6 h-9 w-7" : "-top-5 h-7 w-6"
+              }`}
+            />
+            <div
+              className={`border border-obsidian/15 bg-sheet p-1 pb-3 shadow-[0_6px_14px_rgba(0,0,0,0.35)] ${
+                isDesktop ? "w-[66px]" : "w-[50px]"
+              }`}
+            >
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-warm">
+                <Image
+                  src={PROFILE_IMAGE}
+                  alt=""
+                  fill
+                  sizes="70px"
+                  placeholder="blur"
+                  className="object-cover object-top"
+                />
+              </div>
+            </div>
+          </div>
+
+          {isDesktop ? (
+            <div className="flex h-full flex-col justify-between px-9 pb-5 pt-7">
+              <div className="flex items-start justify-between gap-6 border-b border-sheet/15 pb-4">
+                <h1 className="font-display text-[4.25rem] font-bold leading-[0.88] tracking-[-0.02em] text-sheet">
+                  PORTFOLIO
+                </h1>
+                <ArchivalSealSvg className="mr-24 h-[70px] w-[70px] shrink-0 text-crimson" />
+              </div>
+
+              <div className="flex items-end justify-between gap-6">
+                <div className="min-w-0">
+                  <p className="font-sans text-[22px] font-semibold tracking-[-0.015em] text-sheet">
+                    {PORTFOLIO_PROFILE.fullName}
+                  </p>
+                  <p className="mt-1 text-[13px] font-medium text-manila">
+                    {PORTFOLIO_PROFILE.roleLine}
+                  </p>
+                  <p className="mt-2 text-xs text-archival-grey">
+                    Credit Risk Analytics Intern, PT Superbank Indonesia ·{" "}
+                    {PORTFOLIO_PROFILE.education.institution} (
+                    {PORTFOLIO_PROFILE.education.period})
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => pull("projects")}
+                    className="focus-on-dark inline-flex cursor-pointer items-center gap-2 rounded-[4px] bg-crimson px-4 py-2.5 text-sm font-medium text-sheet transition-colors hover:bg-crimson-dark"
+                  >
+                    <span>Open Projects</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenFullDossier}
+                    className="focus-on-dark inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-sheet/20 px-3.5 py-2.5 text-sm font-medium text-sheet transition-colors hover:border-sheet/45 hover:bg-sheet/5"
+                  >
+                    <Layers
+                      className="h-3.5 w-3.5 text-manila"
+                      aria-hidden="true"
+                    />
+                    <span>View All</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 border-t border-sheet/12 pt-3 text-[11px] text-archival-grey">
+                <div className="flex flex-wrap gap-x-4">
+                  {PORTFOLIO_PROFILE.institutions.map((org) => (
+                    <span key={org}>{org}</span>
+                  ))}
+                </div>
+                <a
+                  href={PORTFOLIO_PROFILE.links.cvUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="focus-on-dark inline-flex shrink-0 items-center gap-1 font-mono text-sheet transition-colors hover:text-manila"
+                >
+                  <span>CV &amp; Docs</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div className="flex h-full flex-col justify-between px-5 pb-4 pt-5">
+              <div className="flex items-start justify-between gap-3 border-b border-sheet/15 pb-3">
+                <h1 className="font-display text-[2.9rem] font-bold leading-[0.88] tracking-[-0.02em] text-sheet">
+                  PORTFOLIO
+                </h1>
+              </div>
+              <div>
+                <p className="font-sans text-[15px] font-semibold leading-snug text-sheet">
+                  {PORTFOLIO_PROFILE.fullName}
+                </p>
+                <p className="mt-1 text-[11px] font-medium leading-snug text-manila">
+                  {PORTFOLIO_PROFILE.roleLine}
+                </p>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-[10px] text-archival-grey">
+                <span>PT Superbank Indonesia · President University</span>
+                <ArchivalSealSvg className="h-9 w-9 shrink-0 text-crimson" />
+              </div>
+            </div>
+          )}
+        </div>
+      </m.div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Public stage                                                               */
+/* -------------------------------------------------------------------------- */
 export function PortfolioBoxStage({
   onOpenFolder,
   onOpenFullDossier,
   folderButtonRefs,
-}: PortfolioBoxStageProps) {
-  const [hoveredId, setHoveredId] = useState<FolderId | null>(null);
-  const reducedMotion = useReducedMotion();
-
-  const springConfig = reducedMotion
-    ? { duration: 0.15 }
-    : { type: "spring" as const, duration: 0.36, bounce: 0 };
-
+}: BoxProps) {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-5xl flex-col items-center justify-center px-4 py-8 sm:px-6 md:py-12">
-      {/* ================================================================
-          DESKTOP & TABLET: Physical Archival Filing Box + 5 Staggered Tabs
-         ================================================================ */}
-      <div className="hidden w-full max-w-[900px] md:block">
-        {/* Back box cavity holding the 5 physical folder ears */}
-        <div className="relative mx-4 rounded-t-[14px] bg-cavity px-4 pt-14 pb-12 shadow-[inset_0_14px_26px_rgba(0,0,0,0.55)]">
-          {/* Subtle inner rim label positioned in unobstructed right cavity space */}
-          <div className="pointer-events-none absolute right-6 top-3.5 flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-archival-grey/85 uppercase">
-            <span>ARCHIVE DRAWER</span>
-            <span>·</span>
-            <span>05 DOSSIERS INDEXED</span>
-          </div>
-
-          {/* 5 Staggered Clickable Folder Tabs */}
-          <div
-            className="grid grid-cols-5 items-end gap-2.5"
-            role="group"
-            aria-label="Portfolio section folders"
-          >
-            {FOLDERS.map((folder) => {
-              const isPeeking = hoveredId === folder.id;
-              const baseHeight =
-                folder.tier === "tall" ? "h-[136px]" : "h-[120px]";
-
-              return (
-                <m.button
-                  key={folder.id}
-                  ref={(el) => {
-                    folderButtonRefs.current[folder.id] = el;
-                  }}
-                  type="button"
-                  onClick={() => onOpenFolder(folder.id)}
-                  onMouseEnter={() => setHoveredId(folder.id)}
-                  onMouseLeave={() =>
-                    setHoveredId((curr) => (curr === folder.id ? null : curr))
-                  }
-                  onFocus={() => setHoveredId(folder.id)}
-                  onBlur={() =>
-                    setHoveredId((curr) => (curr === folder.id ? null : curr))
-                  }
-                  animate={{
-                    y: isPeeking && !reducedMotion ? -26 : 0,
-                  }}
-                  whileTap={reducedMotion ? undefined : { scale: 0.985 }}
-                  transition={springConfig}
-                  className={`group relative flex ${baseHeight} w-full cursor-pointer flex-col justify-between rounded-t-[10px] px-3.5 pb-12 pt-3 text-left shadow-folder-tab transition-shadow ${folder.tabBgClass} ${folder.tabInkClass} ${folder.tabBorderClass} ${
-                    folder.id === "contact" ? "focus-on-dark" : ""
-                  }`}
-                  aria-label={`Open ${folder.index} ${folder.label} folder — ${folder.teaser}`}
-                >
-                  {/* Restrained physical artifact peeking from 01 ABOUT */}
-                  {folder.id === "about" && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-6 right-2.5 z-10 block rotate-[3deg] transition-transform duration-300 group-hover:rotate-0"
-                    >
-                      <BinderClipSvg className="absolute -top-3.5 left-1/2 z-10 h-5 w-4 -translate-x-1/2" />
-                      <span className="block h-10 w-8 overflow-hidden border border-obsidian/15 bg-warm p-0.5 shadow-sm">
-                        <Image
-                          src={PROFILE_IMAGE}
-                          alt=""
-                          width={32}
-                          height={40}
-                          className="h-full w-full object-cover object-top"
-                        />
-                      </span>
-                    </span>
-                  )}
-
-                  {/* Restrained technical spec slip peeking from 03 PROJECTS */}
-                  {folder.id === "projects" && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-4 right-2.5 z-0 -rotate-[2deg] border border-obsidian/15 bg-desk px-1.5 py-0.5 font-mono text-[8.5px] font-medium tracking-[0.06em] text-obsidian shadow-xs transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-0"
-                    >
-                      SQL → n8n → ECL
-                    </span>
-                  )}
-
-                  {/* Top tab ear folio + label */}
-                  <div className="relative z-10 flex items-baseline justify-between gap-1">
-                    <span
-                      className={`font-mono text-[11px] font-medium tabular-nums ${folder.tabMetaClass}`}
-                    >
-                      {folder.index}
-                    </span>
-                    <span
-                      className={`font-mono text-[10px] opacity-65 tabular-nums ${folder.tabMetaClass}`}
-                    >
-                      [{folder.keyHint}]
-                    </span>
-                  </div>
-
-                  <div className="relative z-10 mt-1">
-                    <span className="block font-display text-[17px] font-bold tracking-[0.06em] uppercase leading-none">
-                      {folder.label}
-                    </span>
-                    <span
-                      className={`mt-1.5 block line-clamp-2 text-[11px] leading-snug transition-opacity duration-150 ${
-                        isPeeking ? "opacity-100" : "opacity-0"
-                      } ${folder.tabMetaClass}`}
-                    >
-                      {folder.teaser}
-                    </span>
-                  </div>
-                </m.button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Front Obsidian Portfolio Box Facade overlapping folder bases */}
-        <m.div
-          layoutId={reducedMotion ? undefined : "portfolio-box-spine"}
-          transition={
-            reducedMotion
-              ? { duration: 0.15 }
-              : { type: "spring", duration: 0.44, bounce: 0 }
-          }
-          className="relative z-20 -mt-12 rounded-[12px] border border-sheet/12 bg-obsidian px-10 pb-9 pt-8 text-sheet shadow-archival-box"
-        >
-          {/* Archival centered thumb-cutout notch along top box lip */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 h-3.5 w-24 -translate-x-1/2 rounded-b-full border-x border-b border-sheet/15 bg-cavity"
+    <div className="mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-6xl flex-col items-center justify-center overflow-x-clip px-4 pb-8 sm:px-6">
+      {/* Desktop / tablet: wide box with staggered tabs */}
+      <div className="hidden w-full md:block">
+        <div className="origin-top md:scale-[0.84] lg:scale-100">
+          <ArchiveBoxScene
+            c={DESKTOP}
+            variant="desktop"
+            onOpenFolder={onOpenFolder}
+            onOpenFullDossier={onOpenFullDossier}
+            folderButtonRefs={folderButtonRefs}
           />
-
-          {/* Top Masthead: Massive PORTFOLIO + Circular Crimson Seal */}
-          <div className="flex items-start justify-between gap-6 border-b border-sheet/15 pb-6">
-            <div>
-              <h1 className="font-display text-[4.5rem] font-bold leading-[0.9] tracking-[-0.02em] text-sheet lg:text-[5.25rem]">
-                PORTFOLIO
-              </h1>
-            </div>
-            <ArchivalSealSvg className="h-[78px] w-[78px] shrink-0 text-crimson" />
-          </div>
-
-          {/* Identity Block */}
-          <div className="mt-6 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <p className="font-sans text-2xl font-semibold tracking-[-0.015em] text-sheet">
-                {PORTFOLIO_PROFILE.fullName}
-              </p>
-              <p className="mt-1.5 text-sm font-medium text-manila">
-                {PORTFOLIO_PROFILE.roleLine}
-              </p>
-              <p className="mt-3 max-w-xl text-xs leading-relaxed text-archival-grey">
-                {PORTFOLIO_PROFILE.education.degree},{" "}
-                {PORTFOLIO_PROFILE.education.institution} (
-                {PORTFOLIO_PROFILE.education.period}) · Credit Risk Analytics
-                Intern, PT Superbank Indonesia.
-              </p>
-            </div>
-
-            {/* Primary Actions on Box Cover */}
-            <div className="flex shrink-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenFolder("projects")}
-                className="focus-on-dark inline-flex cursor-pointer items-center gap-2 rounded-[4px] bg-crimson px-4 py-2.5 text-sm font-medium text-sheet transition-colors hover:bg-crimson-dark active:scale-[0.98]"
-              >
-                <span>Open Projects</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={onOpenFullDossier}
-                className="focus-on-dark inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-sheet/20 px-3.5 py-2.5 text-sm font-medium text-sheet transition-colors hover:border-sheet/45 hover:bg-sheet/5"
-              >
-                <Layers className="h-3.5 w-3.5 text-manila" aria-hidden="true" />
-                <span>View All</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Verified Organization Strip */}
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-sheet/12 pt-4 text-xs text-archival-grey">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {PORTFOLIO_PROFILE.institutions.map((org) => (
-                <span key={org}>{org}</span>
-              ))}
-            </div>
-            <a
-              href={PORTFOLIO_PROFILE.links.cvUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="focus-on-dark inline-flex items-center gap-1 font-mono text-[11px] text-sheet transition-colors hover:text-manila"
-            >
-              <span>CV &amp; Docs</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-        </m.div>
-
-        {/* Quiet keyboard & interaction prompt */}
-        <p className="mt-5 text-center font-mono text-xs text-graphite">
-          Select any folder tab above to open its dossier · Press{" "}
-          <span className="text-obsidian">1–5</span> to jump directly
+        </div>
+        <p className="-mt-6 text-center font-mono text-xs text-graphite md:-mt-20 lg:-mt-6">
+          Hover a folder to lift it out of the box · Click to open · Press{" "}
+          <span className="text-obsidian">1–5</span>
         </p>
       </div>
 
-      {/* ================================================================
-          MOBILE (< md): Vertical Stacked Archival Drawer Box
-         ================================================================ */}
-      <div className="w-full max-w-md md:hidden">
-        {/* Obsidian Box Cover */}
-        <div className="relative rounded-t-[12px] border border-sheet/12 bg-obsidian px-5 pb-6 pt-6 text-sheet shadow-archival-box">
-          <div className="flex items-start justify-between gap-3 border-b border-sheet/15 pb-4">
-            <h1 className="font-display text-5xl font-bold leading-[0.9] tracking-[-0.02em] text-sheet">
-              PORTFOLIO
-            </h1>
-            <ArchivalSealSvg className="h-14 w-14 shrink-0 text-crimson" />
-          </div>
-
-          <p className="mt-4 font-sans text-lg font-semibold leading-snug text-sheet">
-            {PORTFOLIO_PROFILE.fullName}
-          </p>
-          <p className="mt-1 text-xs font-medium text-manila">
-            {PORTFOLIO_PROFILE.roleLine}
-          </p>
-          <p className="mt-2.5 text-xs leading-relaxed text-archival-grey">
-            PT Superbank Indonesia · President University (2023–2026)
-          </p>
+      {/* Mobile: deep drawer seen from above */}
+      <div className="w-full md:hidden">
+        <div className="origin-top max-[360px]:scale-[0.9]">
+          <ArchiveBoxScene
+            c={MOBILE}
+            variant="mobile"
+            onOpenFolder={onOpenFolder}
+            onOpenFullDossier={onOpenFullDossier}
+          />
         </div>
-
-        {/* Vertical Stacked Tactile Folders Emerging from Box Lip */}
-        <div
-          className="rounded-b-[12px] bg-cavity px-2.5 pb-3 pt-2 shadow-archival-box"
-          role="group"
-          aria-label="Portfolio section folders"
-        >
-          <div className="flex flex-col">
-            {FOLDERS.map((folder, idx) => (
-              <button
-                key={folder.id}
-                type="button"
-                onClick={() => onOpenFolder(folder.id)}
-                className={`relative flex min-h-[64px] w-full cursor-pointer items-center justify-between gap-3 rounded-t-[10px] px-4 py-3.5 text-left shadow-folder-tab transition-transform active:scale-[0.99] ${
-                  idx > 0 ? "-mt-1.5" : ""
-                } ${folder.tabBgClass} ${folder.tabInkClass} ${
-                  folder.tabBorderClass
-                } ${folder.id === "contact" ? "focus-on-dark rounded-b-[8px]" : ""}`}
-                style={{ zIndex: idx + 1 }}
-              >
-                <div className="flex items-baseline gap-3">
-                  <span
-                    className={`font-mono text-xs font-medium tabular-nums ${folder.tabMetaClass}`}
-                  >
-                    {folder.index}
-                  </span>
-                  <span className="font-display text-xl font-bold tracking-[0.05em] uppercase">
-                    {folder.label}
-                  </span>
-                </div>
-                <span
-                  className={`inline-flex items-center gap-1.5 font-mono text-[11px] ${folder.tabMetaClass}`}
-                >
-                  <span>{folder.mobileStat}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between px-1 text-xs text-graphite">
+        <div className="relative z-20 mt-4 flex items-center justify-between px-1 text-xs text-graphite">
           <button
             type="button"
             onClick={onOpenFullDossier}
@@ -313,6 +643,9 @@ export function PortfolioBoxStage({
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
+        <p className="mt-3 text-center font-mono text-[11px] text-graphite">
+          Tap a folder to pull it out of the box
+        </p>
       </div>
     </div>
   );

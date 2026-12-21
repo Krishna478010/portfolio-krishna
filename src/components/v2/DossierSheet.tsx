@@ -34,16 +34,30 @@ export function DossierSheet({
       role="tabpanel"
       aria-labelledby={`tab-${folderId}`}
       data-dossier-panel={folderId}
-      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={
+        reducedMotion
+          ? { opacity: 0 }
+          : { opacity: 0, y: 70, rotateX: 14, scale: 0.97 }
+      }
+      animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
       transition={
         reducedMotion
           ? { duration: 0.14 }
-          : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+          : { type: "spring", duration: 0.55, bounce: 0 }
       }
+      style={{ transformPerspective: 1400, transformOrigin: "50% 0%" }}
       className="mx-auto w-full max-w-6xl px-3 pb-16 pt-0 sm:px-6 md:px-10 md:pb-24"
     >
-      <div className="relative border border-t-0 border-obsidian/15 bg-sheet shadow-dossier-sheet">
+      {/* Folder cover backing: the dossier is a sheet resting inside its folder */}
+      <div
+        className={`relative rounded-b-[10px] p-1.5 shadow-dossier-sheet sm:p-2.5 ${meta.tabBgClass}`}
+      >
+        {/* Second sheet edge peeking behind the main paper */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-4 bottom-0.5 top-3 rotate-[0.4deg] border border-obsidian/10 bg-[#F3F1EC] sm:inset-x-6"
+        />
+      <div className="relative border border-obsidian/12 bg-sheet shadow-[0_2px_6px_rgba(17,17,17,0.08)]">
         {/* Colored top binding bar matching active folder */}
         <div
           aria-hidden="true"
@@ -138,6 +152,7 @@ export function DossierSheet({
             )}
           </div>
         </nav>
+      </div>
       </div>
     </m.section>
   );
