@@ -1,61 +1,62 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Deep obsidian dark surfaces */
-  --color-canvas: #09090b;
-  --color-surface: #121316;
-  --color-elevated: #191b20;
-  --color-hairline: #23252c;
-  --color-hairline-strong: #373a44;
-  --color-ink: #f4f4f2;
-  --color-ink-muted: #989ba4;
-  --color-highlight: #ffffff;
-  --color-signal: #38bdf8;
+  /* Swiss Archival Portfolio Box Palette (derived strictly from #FFFFFF, #111111, #C8102E, #C9A27E, #8C8C8C) */
+  --color-desk: #faf8f5;
+  --color-sheet: #ffffff;
+  --color-warm: #f5efe8;
+  --color-buff: #e5dcd0;
+  --color-manila: #c9a27e;
+  --color-obsidian: #111111;
+  --color-cavity: #1b1b1b;
+  --color-graphite: #595959;
+  --color-archival-grey: #8c8c8c;
+  --color-crimson: #c8102e;
+  --color-crimson-dark: #a60d26;
+  --color-crimson-wash: #f9eaeb;
+  --color-rule: #e6e5e2;
+  --color-rule-strong: #c9c6c0;
 
-  /* Warm editorial paper contrast surfaces */
-  --color-paper: #f6f6f3;
-  --color-paper-card: #ffffff;
-  --color-paper-hairline: #ddddda;
-  --color-paper-hairline-strong: #bdbdb7;
-  --color-paper-ink: #111113;
-  --color-paper-muted: #55575f;
-  --color-paper-signal: #0369a1;
-
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-canvas: #09090b;
-  --text-primary: #f4f4f2;
-  --accent-signal: #38bdf8;
+  color-scheme: light;
+  --bg-desk: #faf8f5;
+  --ink-primary: #111111;
+  --accent-crimson: #c8102e;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  scroll-padding-top: 120px;
+  background-color: var(--bg-desk);
+  color: var(--ink-primary);
 }
 
 body {
-  background-color: var(--bg-canvas);
-  color: var(--text-primary);
+  background-color: var(--bg-desk);
+  color: var(--ink-primary);
   font-family: var(--font-sans);
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: rgba(56, 189, 248, 0.24);
+  background-color: #c8102e;
   color: #ffffff;
 }
 
 *:focus-visible {
-  outline: 2px solid var(--accent-signal);
-  outline-offset: 3px;
+  outline: 2px solid #c8102e;
+  outline-offset: 2px;
+}
+
+.focus-on-dark:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 a {
@@ -66,19 +67,51 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* Subtle architectural drafting-table grid */
+.drafting-grid {
+  background-color: #faf8f5;
+  background-image:
+    linear-gradient(to right, rgba(140, 140, 140, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(140, 140, 140, 0.13) 1px, transparent 1px),
+    linear-gradient(to right, rgba(140, 140, 140, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(140, 140, 140, 0.22) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
+  background-position: top center;
 }
-::-webkit-scrollbar-track {
-  background: #09090b;
+
+/* Multi-stop realistic cardstock & box shadows */
+.shadow-archival-box {
+  box-shadow:
+    0 2px 4px rgba(17, 17, 17, 0.08),
+    0 12px 28px rgba(17, 17, 17, 0.14),
+    0 32px 64px -16px rgba(17, 17, 17, 0.22);
 }
-::-webkit-scrollbar-thumb {
-  background: #23252c;
-  border-radius: 4px;
+
+.shadow-dossier-sheet {
+  box-shadow:
+    0 1px 2px rgba(17, 17, 17, 0.05),
+    0 12px 32px -8px rgba(17, 17, 17, 0.09);
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #373a44;
+
+.shadow-folder-tab {
+  box-shadow:
+    0 -2px 8px rgba(17, 17, 17, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Hide scrollbars cleanly on horizontal mobile tab strip */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dialog backdrop styling for project lightbox */
+dialog.archival-dialog::backdrop {
+  background: rgba(17, 17, 17, 0.72);
+  backdrop-filter: blur(3px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,5 +125,30 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Clean print / Save-as-PDF resume output from any view */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only-block {
+    display: block !important;
+  }
+  body,
+  .drafting-grid {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111111 !important;
+  }
+  .shadow-dossier-sheet,
+  .shadow-archival-box {
+    box-shadow: none !important;
+  }
+  section[data-dossier-panel] {
+    display: block !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

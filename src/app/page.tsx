@@ -1,23 +1,20 @@
-import { Navbar } from "@/components/Navbar";
-import { HeroSection } from "@/components/HeroSection";
-import { AboutSection } from "@/components/AboutSection";
-import { CareerTimeline } from "@/components/CareerTimeline";
-import { ProjectsSection } from "@/components/ProjectsSection";
-import { CapabilitiesSection } from "@/components/CapabilitiesSection";
-import { ContactFooter } from "@/components/ContactFooter";
+import { PortfolioWorkspace } from "@/components/v2/PortfolioWorkspace";
+import { AboutDossier } from "@/components/v2/dossiers/AboutDossier";
+import { ExperienceDossier } from "@/components/v2/dossiers/ExperienceDossier";
+import { ProjectsDossier } from "@/components/v2/dossiers/ProjectsDossier";
+import { SkillsDossier } from "@/components/v2/dossiers/SkillsDossier";
+import { ContactDossier } from "@/components/v2/dossiers/ContactDossier";
 
 export default function HomePage() {
   return (
-    <div className="relative min-h-screen bg-canvas text-ink">
-      <Navbar />
-      <main id="main-content">
-        <HeroSection />
-        <AboutSection />
-        <CareerTimeline />
-        <ProjectsSection />
-        <CapabilitiesSection />
-      </main>
-      <ContactFooter />
-    </div>
+    <PortfolioWorkspace
+      dossiers={{
+        about: <AboutDossier />,
+        experience: <ExperienceDossier />,
+        projects: <ProjectsDossier />,
+        skills: <SkillsDossier />,
+        contact: <ContactDossier />,
+      }}
+    />
   );
 }

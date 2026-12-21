@@ -1,25 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import {
+  Barlow_Condensed,
+  IBM_Plex_Sans,
+  IBM_Plex_Mono,
+} from "next/font/google";
 import { PORTFOLIO_PROFILE } from "@/data/portfolio";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const barlowCondensed = Barlow_Condensed({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-space-grotesk",
+  weight: ["600", "700"],
+  variable: "--font-barlow-condensed",
   display: "swap",
 });
 
 const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-ibm-plex-sans",
   display: "swap",
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-ibm-plex-mono",
   display: "swap",
 });
@@ -27,7 +31,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://krishna-portfolio.vercel.app"),
   title: {
-    default: `${PORTFOLIO_PROFILE.fullName} — Data Analytics & Workflow Automation`,
+    default: `${PORTFOLIO_PROFILE.fullName} — Portfolio Archive`,
     template: `%s · ${PORTFOLIO_PROFILE.fullName}`,
   },
   description: PORTFOLIO_PROFILE.heroSummary,
@@ -64,7 +68,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#faf8f5",
   width: "device-width",
   initialScale: 1,
 };
@@ -109,14 +113,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
+      className={`${barlowCondensed.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-screen bg-canvas text-ink antialiased">
+      <body className="min-h-screen drafting-grid text-obsidian antialiased">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-highlight focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-canvas"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-crimson focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-sheet"
         >
-          Skip to main content
+          Skip to portfolio content
         </a>
         <script
           type="application/ld+json"
