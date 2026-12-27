@@ -185,22 +185,23 @@ function ProjectCard({
           {project.organization && (
             <span className="font-normal text-graphite">
               {" "}
-              — {project.organization}
+              ({project.organization})
             </span>
           )}
         </h4>
 
-        <p className="mt-2 text-sm leading-[1.62] text-graphite">
+        <p className="mt-2 text-justify text-sm leading-[1.62] text-graphite">
           {project.summary}
         </p>
 
         {project.highlights && project.highlights.length > 0 && (
-          <ul className="mt-2.5 space-y-1 text-xs leading-relaxed text-oxblood-ink">
+          <ul className="mt-2.5 space-y-1.5 text-justify text-xs leading-relaxed text-oxblood-ink">
             {project.highlights.map((item) => (
-              <li key={item} className="flex gap-2">
-                <span className="select-none text-burgundy" aria-hidden="true">
-                  —
-                </span>
+              <li key={item} className="flex items-start gap-2">
+                <span
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-burgundy/75"
+                  aria-hidden="true"
+                />
                 <span>{item}</span>
               </li>
             ))}

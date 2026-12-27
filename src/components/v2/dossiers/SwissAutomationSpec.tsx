@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, ShieldAlert } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { AUTOMATION_WORKFLOWS } from "@/data/portfolio";
 
 export function SwissAutomationSpec() {
@@ -25,11 +25,11 @@ export function SwissAutomationSpec() {
   };
 
   return (
-    <div className="rounded-[4px] border border-[#8e6f54]/25 bg-[#f7f1e6]/75 p-5 sm:p-6">
+    <div className="rounded-[6px] border border-[#8e6f54]/25 bg-[#f7f1e6]/75 p-5 sm:p-6">
       <div className="flex flex-col gap-3.5 border-b border-[#8e6f54]/18 pb-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-sans text-base font-semibold text-oxblood-ink">
-            Credit Risk Automation Workflows — PT Superbank Indonesia
+            Credit Risk Automation Workflows (PT Superbank Indonesia)
           </h3>
           <span className="font-mono text-xs text-graphite">
             {activeWorkflow.cadence} · {activeWorkflow.stack.join(" · ")}
@@ -63,7 +63,7 @@ export function SwissAutomationSpec() {
         </div>
       </div>
 
-      <p className="mt-4 max-w-4xl text-sm leading-relaxed text-graphite">
+      <p className="mt-4 max-w-4xl text-justify text-sm leading-relaxed text-graphite">
         {activeWorkflow.summary}
       </p>
 
@@ -76,7 +76,7 @@ export function SwissAutomationSpec() {
               key={stage.id}
               type="button"
               onClick={() => setActiveStageIdx(idx)}
-              className={`focus-on-cream group relative flex cursor-pointer flex-col justify-between rounded-[4px] border p-3.5 text-left transition-colors ${
+              className={`focus-on-cream group relative flex cursor-pointer flex-col justify-between rounded-[6px] border p-3.5 text-left transition-colors ${
                 isCurrent
                   ? "border-burgundy bg-sheet shadow-xs"
                   : "border-[#8e6f54]/20 bg-sheet/80 hover:border-burgundy/50"
@@ -112,25 +112,12 @@ export function SwissAutomationSpec() {
       </div>
 
       {/* Active Stage Detail */}
-      <p className="mt-4 border-t border-[#8e6f54]/18 pt-3.5 text-sm leading-relaxed text-oxblood-ink">
+      <p className="mt-4 border-t border-[#8e6f54]/18 pt-3.5 text-justify text-sm leading-relaxed text-oxblood-ink">
         <strong className="font-semibold text-burgundy">
           {activeStage.label}:{" "}
         </strong>
         <span className="text-graphite">{activeStage.detail}</span>
       </p>
-
-      {/* Confidentiality Notice */}
-      <div className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-graphite">
-        <ShieldAlert
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-burgundy"
-          aria-hidden="true"
-        />
-        <p>
-          Illustrative architecture pattern only — stages use anonymized
-          synthetic descriptions; proprietary banking thresholds, schemas, and
-          customer records are excluded.
-        </p>
-      </div>
     </div>
   );
 }

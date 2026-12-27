@@ -1,4 +1,3 @@
-import { ShieldAlert } from "lucide-react";
 import { CAREER_TIMELINE, PORTFOLIO_PROFILE } from "@/data/portfolio";
 
 export function ExperienceDossier() {
@@ -7,10 +6,8 @@ export function ExperienceDossier() {
 
   return (
     <div className="space-y-6">
-      {/* Reverse-Chronological Landscape Experience Grid (No Current vs Previous separation) */}
-
       {/* 1. PT Superbank Indonesia (Grouped 2-column horizontal spread) */}
-      <article className="rounded-[4px] border border-[#8e6f54]/22 bg-sheet p-6">
+      <article className="rounded-[6px] border border-[#8e6f54]/22 bg-sheet p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#8e6f54]/15 pb-4">
           <h2 className="font-sans text-xl font-semibold text-oxblood-ink">
             {superbank.organization}
@@ -32,18 +29,16 @@ export function ExperienceDossier() {
                     {sub.period}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-graphite">
+                <p className="text-justify text-sm leading-relaxed text-graphite">
                   {sub.summary}
                 </p>
-                <ul className="space-y-2 text-sm leading-[1.6] text-oxblood-ink">
+                <ul className="space-y-2 text-justify text-sm leading-[1.62] text-oxblood-ink">
                   {sub.highlights.map((bullet) => (
-                    <li key={bullet} className="flex gap-2.5">
+                    <li key={bullet} className="flex items-start gap-2.5">
                       <span
-                        className="select-none text-burgundy"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-burgundy/75"
                         aria-hidden="true"
-                      >
-                        —
-                      </span>
+                      />
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -52,18 +47,6 @@ export function ExperienceDossier() {
             ))}
           </div>
         )}
-
-        <div className="mt-5 flex items-start gap-2 border-t border-[#8e6f54]/15 pt-3.5 text-xs text-graphite">
-          <ShieldAlert
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-burgundy"
-            aria-hidden="true"
-          />
-          <p>
-            Banking workflows are described at a high-level architecture
-            pattern; proprietary thresholds, schemas, and customer records are
-            excluded.
-          </p>
-        </div>
       </article>
 
       {/* 2–7. Remaining Roles + Education in a Wide 2-Column Landscape Grid */}
@@ -71,7 +54,7 @@ export function ExperienceDossier() {
         {otherRoles.map((entry) => (
           <article
             key={entry.id}
-            className="flex flex-col justify-between rounded-[4px] border border-[#8e6f54]/22 bg-sheet p-6"
+            className="flex flex-col justify-between rounded-[6px] border border-[#8e6f54]/22 bg-sheet p-6"
           >
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#8e6f54]/15 pb-3">
@@ -88,21 +71,19 @@ export function ExperienceDossier() {
               </p>
 
               {entry.summary && (
-                <p className="mt-1.5 text-sm leading-relaxed text-graphite">
+                <p className="mt-1.5 text-justify text-sm leading-relaxed text-graphite">
                   {entry.summary}
                 </p>
               )}
 
               {entry.highlights && (
-                <ul className="mt-3.5 space-y-1.5 text-sm leading-[1.6] text-oxblood-ink">
+                <ul className="mt-3.5 space-y-2 text-justify text-sm leading-[1.62] text-oxblood-ink">
                   {entry.highlights.map((bullet) => (
-                    <li key={bullet} className="flex gap-2.5">
+                    <li key={bullet} className="flex items-start gap-2.5">
                       <span
-                        className="select-none text-burgundy"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-burgundy/75"
                         aria-hidden="true"
-                      >
-                        —
-                      </span>
+                      />
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -113,7 +94,7 @@ export function ExperienceDossier() {
         ))}
 
         {/* Education Card */}
-        <article className="flex flex-col justify-between rounded-[4px] border border-[#8e6f54]/22 bg-[#f7f1e6]/65 p-6">
+        <article className="flex flex-col justify-between rounded-[6px] border border-[#8e6f54]/22 bg-[#f7f1e6]/65 p-6">
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#8e6f54]/15 pb-3">
               <h2 className="font-sans text-base font-semibold text-oxblood-ink">
@@ -126,10 +107,10 @@ export function ExperienceDossier() {
             <p className="mt-3 text-sm font-semibold text-burgundy">
               {PORTFOLIO_PROFILE.education.degree}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-graphite">
-              Applied coursework and projects across relational databases, SQL
-              analytics, predictive modeling, business intelligence dashboards,
-              full-stack web development, and UI/UX design.
+            <p className="mt-2 text-justify text-sm leading-relaxed text-graphite">
+              Completed coursework and applied projects in relational databases,
+              SQL analytics, predictive modeling, business intelligence
+              dashboards, full-stack web development, and UI/UX design.
             </p>
           </div>
         </article>

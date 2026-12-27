@@ -131,12 +131,11 @@ export const PORTFOLIO_PROFILE = {
 } as const;
 
 export const ABOUT_SECTION = {
-  lead: "From field operations across five cities to digital banking risk automation — I like building systems that make messy daily work calm and dependable.",
+  lead: "From field operations across five cities to digital banking risk automation, I build practical systems that make daily work more dependable.",
   paragraphs: [
-    "My name is Anak Agung Gede Bagus Krishna Maha Putra. I graduated in Management Information Systems from President University (2023–2026), and most of my work sits right where data analytics meets practical automation and software engineering.",
-    "My path started close to real operations: training Distribution Assistants on Warehouse Management Systems across Denpasar, Singaraja, Mataram, Ruteng, and Ende for HM Sampoerna & ASSA, collaborating with PT Kalbio Global Medika on a real-time production dashboard, and building 3D Blender engine learning models alongside a Power BI training tracker at Toyota Motor Manufacturing Indonesia.",
-    "At PT Superbank Indonesia, I first spent six months in the Data Protection Officer team mapping personal data flows and validating RoPA records across business units. I then moved into Credit Risk Analytics, where I now build and maintain daily, weekly, and monthly automation workflows using n8n, SQL, Python, and JavaScript — covering fraud checks, LC partner monitoring validation, ECL calculation, PQR reporting, and SQL-based triggers for the newly launched secured loan product.",
-    "Outside banking, I work directly with clients as a freelance full-stack developer — most recently building an end-to-end business management system for Inko Ubud Wellness Spa using Next.js, PostgreSQL (Supabase), and Midtrans.",
+    "I am Anak Agung Gede Bagus Krishna Maha Putra, a Management Information Systems graduate from President University (2023–2026). I focus on data analytics, workflow automation, and building practical software tools that cut down repetitive manual work.",
+    "Before joining digital banking, I worked on operational and manufacturing projects. I trained Distribution Assistants on Warehouse Management Systems across five cities for HM Sampoerna and ASSA, built a live operations dashboard with PT Kalbio Global Medika, and created 3D Blender engine learning modules alongside a Power BI training dashboard at Toyota Motor Manufacturing Indonesia.",
+    "At PT Superbank Indonesia, I started in the Data Protection Officer team mapping personal data flows and checking RoPA records across business units. I later moved into Credit Risk Analytics, where I build daily, weekly, and monthly workflows with n8n, SQL, Python, and JavaScript, along with SQL triggers for the secured loan product. Outside my internship, I also take on freelance full-stack web projects, including a business management system for Inko Ubud Wellness Spa.",
   ],
   biodata: [
     {
@@ -387,14 +386,12 @@ export const FEATURED_SYSTEMS: FeaturedSystem[] = [
     period: "Sep 2026 – Present",
     role: "Credit Risk Analytics Intern",
     context:
-      "Daily, weekly, and monthly credit risk operations — from partner validation and fraud checks to ECL calculation and PQR reporting — required dependable automation alongside early risk visibility for the newly launched secured loan product.",
+      "Daily, weekly, and monthly credit risk operations including partner validation, fraud checks, ECL calculation, and PQR reporting required dependable automation alongside early risk tracking for the newly launched secured loan product.",
     approach:
-      "Built and maintained modular workflows using n8n, SQL, Python, and JavaScript covering fraud detection checks, LC partner monitoring validation, ECL calculation, and PQR reporting, paired with SQL-based credit risk triggers for secured loans.",
+      "Built and maintained modular workflows using n8n, SQL, Python, and JavaScript for fraud detection checks, LC partner monitoring validation, ECL calculation, and PQR reporting, paired with SQL credit risk triggers for secured loans.",
     outcome:
-      "Reduced manual effort across recurring reporting cycles and surfaced earlier risk signals to support timely product risk assessments.",
+      "Reduced repetitive manual reporting work across recurring cycles and helped surface early risk signals for product risk assessments.",
     stack: ["n8n", "SQL", "Python", "JavaScript", "Credit Risk Analytics"],
-    disclosure:
-      "Architecture & pattern showcase only — workflows and stages shown here use anonymized synthetic descriptions. Proprietary banking thresholds, schemas, partner details, and customer records are excluded.",
   },
   {
     id: "inko-ubud-spa",
@@ -488,10 +485,10 @@ export const CAREER_TIMELINE: CareerEntry[] = [
   {
     id: "kalbio",
     organization: "PT Kalbio Global Medika",
-    role: "Dashboard Engineering — Industry Collaboration",
+    role: "Dashboard Engineering (Industry Collaboration)",
     period: "Jun 2025 – Aug 2025",
     summary:
-      "Collaborated with the operations team to build real-time production and distribution visibility.",
+      "Collaborated with the operations team to monitor live production and distribution status.",
     highlights: [
       "Built a real-time operations dashboard monitoring production and distribution metrics with Kalbio's team.",
       "Designed time-range and operational-status filters aligned with company mentors for daily tracking.",
@@ -627,14 +624,14 @@ export const VISUAL_PROJECTS: VisualProject[] = [
   },
   {
     id: "skyfleet-ticketing-ui",
-    title: "Airplane Ticketing Interface — Skyfleet",
+    title: "Skyfleet Airplane Ticketing Interface",
     period: "Oct 2024",
     category: "UI/UX Design",
     summary:
-      "Flight booking mobile app designed in Figma covering route search, airline/time filters, passenger class selection, and boarding-pass checkout.",
+      "Flight booking mobile app designed in Figma covering route search, airline and time filters, passenger class selection, and boarding-pass checkout.",
     highlights: [
       "Built grid-aligned mobile layouts, interactive prototypes, and reusable UI components.",
-      "Iterated on booking and filter flows based on usability testing feedback.",
+      "Refined booking and filter flows based on usability testing feedback.",
     ],
     stack: ["Figma", "UI/UX Design", "Mobile Flows"],
     images: [
@@ -653,10 +650,10 @@ export const VISUAL_PROJECTS: VisualProject[] = [
     period: "Sep 2024",
     category: "UI/UX Design",
     summary:
-      "Workout and progress-tracking mobile app designed in Figma across Dashboard, Programs, and Progress journeys.",
+      "Workout and progress-tracking mobile app designed in Figma across Dashboard, Programs, and Progress screens.",
     highlights: [
-      "Grounded three core user journeys in personas, difficulty filters, and workout streak indicators.",
-      "Added weight and BMI progress visualization refined through usability feedback.",
+      "Designed three core user flows based on user personas, difficulty filters, and workout streak indicators.",
+      "Added weight and BMI progress charts refined through usability feedback.",
     ],
     stack: ["Figma", "UI/UX Design", "Prototyping"],
     images: [
@@ -722,7 +719,7 @@ export const CAPABILITY_GROUPS: CapabilityGroup[] = [
   {
     discipline: "Data Analytics & Business Intelligence",
     howIApplyIt:
-      "I clean raw operational datasets, write analytical SQL queries, and build decision-focused dashboards in Tableau, Power BI, and Looker Studio.",
+      "I clean raw operational datasets, write analytical SQL queries, and build interactive dashboards in Tableau, Power BI, and Looker Studio.",
     tools: [
       "Python (Pandas, Scikit-learn, Seaborn)",
       "SQL",
@@ -735,7 +732,7 @@ export const CAPABILITY_GROUPS: CapabilityGroup[] = [
   {
     discipline: "Workflow & Risk Automation",
     howIApplyIt:
-      "I automate recurring daily, weekly, and monthly banking risk workflows — connecting SQL triggers, Python/JavaScript validation scripts, and n8n orchestration.",
+      "I build daily, weekly, and monthly banking risk automations using SQL triggers, Python and JavaScript validation scripts, and n8n workflows.",
     tools: [
       "n8n",
       "Workflow Automation",
@@ -749,7 +746,7 @@ export const CAPABILITY_GROUPS: CapabilityGroup[] = [
   {
     discipline: "Data Engineering & Full-Stack Web",
     howIApplyIt:
-      "I design relational PostgreSQL databases and ship practical full-stack web applications with payment integrations from requirements to deployment.",
+      "I design relational PostgreSQL databases and ship practical full-stack web applications with payment integrations from requirements to delivery.",
     tools: [
       "PostgreSQL",
       "Supabase",
@@ -764,7 +761,7 @@ export const CAPABILITY_GROUPS: CapabilityGroup[] = [
   {
     discipline: "Risk, Data Governance & Visual Craft",
     howIApplyIt:
-      "I map personal data flows and validate RoPA compliance across business units, and communicate technical systems visually with Blender 3D and Figma.",
+      "I map personal data flows and validate RoPA compliance across business units, and communicate technical systems visually using Blender 3D and Figma.",
     tools: [
       "Credit Risk Analytics",
       "Data Flow Mapping",

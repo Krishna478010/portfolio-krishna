@@ -10,11 +10,10 @@ export function ContactDossier() {
         <h2 className="font-sans text-2xl font-semibold leading-snug text-oxblood-ink sm:text-3xl">
           Thank you for visiting my portfolio.
         </h2>
-        <p className="text-[15px] leading-[1.7] text-graphite">
+        <p className="text-justify text-[15px] leading-[1.7] text-graphite">
           If you would like to discuss opportunities in Data Analytics, Data
-          Science, Data Engineering, AI &amp; Workflow Automation, or a
-          freelance project, feel free to reach out through any of the channels
-          here.
+          Science, Data Engineering, AI and Workflow Automation, or a freelance
+          project, feel free to reach out through any of the channels here.
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">

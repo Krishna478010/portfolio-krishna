@@ -4,10 +4,10 @@ import { PORTFOLIO_PROFILE } from "@/data/portfolio";
 import { PROFILE_IMAGE } from "@/data/projectImages";
 import { BinderClipSvg } from "@/components/v2/ArchivalArtifacts";
 
-const CONCISE_BIO_PARAGRAPHS = [
-  "My name is Anak Agung Gede Bagus Krishna Maha Putra, a Management Information Systems graduate from President University (2023–2026). My work sits where data analytics meets practical automation and software engineering.",
-  "Before entering digital banking, I worked close to real operations — training warehouse teams across five cities for HM Sampoerna & ASSA, building a real-time production dashboard with PT Kalbio Global Medika, and creating 3D Blender engine learning tools alongside a Power BI tracker at Toyota Motor Manufacturing Indonesia.",
-  "At PT Superbank Indonesia, I first mapped personal data flows and RoPA records in the Data Protection Officer team before moving into Credit Risk Analytics, where I build daily, weekly, and monthly n8n, SQL, Python, and JavaScript automation workflows plus secured loan risk triggers. Outside banking, I also ship full-stack web apps as a freelancer, including an end-to-end business platform for Inko Ubud Wellness Spa.",
+const HUMAN_BIO_PARAGRAPHS = [
+  "I am Anak Agung Gede Bagus Krishna Maha Putra, a Management Information Systems graduate from President University (2023–2026). I focus on data analytics, workflow automation, and building practical software tools that cut down repetitive manual work.",
+  "Before joining digital banking, I worked on operational and manufacturing projects. I trained Distribution Assistants on Warehouse Management Systems across five cities for HM Sampoerna and ASSA, built a live operations dashboard with PT Kalbio Global Medika, and created 3D Blender engine learning modules alongside a Power BI training dashboard at Toyota Motor Manufacturing Indonesia.",
+  "At PT Superbank Indonesia, I started in the Data Protection Officer team mapping personal data flows and checking RoPA records across business units. I later moved into Credit Risk Analytics, where I build daily, weekly, and monthly workflows with n8n, SQL, Python, and JavaScript, along with SQL triggers for the secured loan product. Outside my internship, I also take on freelance full-stack web projects, including a business management system for Inko Ubud Wellness Spa.",
 ];
 
 export function AboutDossier() {
@@ -15,7 +15,6 @@ export function AboutDossier() {
     <div className="space-y-10">
       {/* Landscape Editorial Spread: Portrait Left + Concise 3-Paragraph Story Right */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-        {/* Clean Clipped Studio Portrait (Zero caption / REF / year below photo) */}
         <div className="mx-auto w-full max-w-[300px] pt-3 lg:col-span-4 lg:mx-0">
           <div className="relative border border-[#8e6f54]/25 bg-[#f5ecd9] p-3 shadow-[0_6px_18px_rgba(48,26,14,0.10)]">
             <div className="pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2">
@@ -35,7 +34,6 @@ export function AboutDossier() {
           </div>
         </div>
 
-        {/* Concise 3-Paragraph Narrative */}
         <div className="space-y-5 lg:col-span-8">
           <div>
             <h2 className="font-sans text-2xl font-semibold leading-snug tracking-[-0.015em] text-oxblood-ink sm:text-[1.7rem]">
@@ -46,13 +44,12 @@ export function AboutDossier() {
             </p>
           </div>
 
-          <div className="space-y-3.5 text-[15px] leading-[1.72] text-graphite">
-            {CONCISE_BIO_PARAGRAPHS.map((paragraph) => (
+          <div className="space-y-3.5 text-justify text-[15px] leading-[1.72] text-graphite">
+            {HUMAN_BIO_PARAGRAPHS.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
 
-          {/* Direct Profile Links */}
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm">
             <a
               href={PORTFOLIO_PROFILE.links.cvUrl}
@@ -87,34 +84,34 @@ export function AboutDossier() {
 
       {/* Landscape 3-Column Horizontal Summary Strip */}
       <div className="grid grid-cols-1 gap-4 border-t border-[#8e6f54]/20 pt-8 md:grid-cols-3">
-        <div className="rounded-[4px] border border-[#8e6f54]/20 bg-[#f7f1e6]/65 p-5">
+        <div className="rounded-[6px] border border-[#8e6f54]/20 bg-[#f7f1e6]/65 p-5">
           <p className="text-xs font-medium text-burgundy">Education</p>
           <p className="mt-1.5 text-sm font-semibold text-oxblood-ink">
             {PORTFOLIO_PROFILE.education.institution}
           </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-graphite">
+          <p className="mt-1 text-justify text-xs leading-relaxed text-graphite">
             {PORTFOLIO_PROFILE.education.degree} (
             {PORTFOLIO_PROFILE.education.period})
           </p>
         </div>
 
-        <div className="rounded-[4px] border border-[#8e6f54]/20 bg-[#f7f1e6]/65 p-5">
+        <div className="rounded-[6px] border border-[#8e6f54]/20 bg-[#f7f1e6]/65 p-5">
           <p className="text-xs font-medium text-burgundy">Focus Areas</p>
           <p className="mt-1.5 text-sm font-semibold text-oxblood-ink">
             Data &amp; AI Automation
           </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-graphite">
+          <p className="mt-1 text-justify text-xs leading-relaxed text-graphite">
             {PORTFOLIO_PROFILE.interestsLine}
           </p>
         </div>
 
-        <div className="rounded-[4px] border border-[#8e6f54]/20 bg-[#f7f1e6]/65 p-5">
+        <div className="rounded-[6px] border border-[#8e6f54]/20 bg-[#f7f1e6]/65 p-5">
           <p className="text-xs font-medium text-burgundy">Availability</p>
           <p className="mt-1.5 text-sm font-semibold text-oxblood-ink">
             Open for Opportunities
           </p>
-          <p className="mt-0.5 text-xs leading-relaxed text-graphite">
-            Full-time Data / Automation roles and selected freelance web
+          <p className="mt-1 text-justify text-xs leading-relaxed text-graphite">
+            Full-time Data and Automation roles, plus selected freelance web
             projects.
           </p>
         </div>

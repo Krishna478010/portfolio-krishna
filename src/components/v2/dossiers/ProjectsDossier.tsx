@@ -13,11 +13,11 @@ export function ProjectsDossier() {
           <h2 className="font-sans text-xl font-semibold text-oxblood-ink">
             Overview
           </h2>
-          <p className="mt-2 text-[15px] leading-[1.7] text-graphite">
-            A curated collection of production workflows, full-stack
-            applications, BI dashboards, predictive models, and interface
-            designs — built across digital banking, hospitality, manufacturing,
-            and academic research.
+          <p className="mt-2 text-justify text-[15px] leading-[1.7] text-graphite">
+            Below are the production workflows, full-stack applications, BI
+            dashboards, predictive models, and interface designs I have built
+            across digital banking, hospitality, manufacturing, and university
+            projects.
           </p>
         </div>
 
@@ -29,7 +29,7 @@ export function ProjectsDossier() {
           {secondarySystems.map((sys) => (
             <article
               key={sys.id}
-              className="flex flex-col justify-between rounded-[4px] border border-[#8e6f54]/22 bg-sheet p-6"
+              className="flex flex-col justify-between rounded-[6px] border border-[#8e6f54]/22 bg-sheet p-6"
             >
               <div>
                 <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-graphite">
@@ -43,7 +43,7 @@ export function ProjectsDossier() {
                 </h3>
                 <p className="mt-0.5 text-xs text-graphite">{sys.role}</p>
 
-                <div className="mt-3.5 space-y-2 text-sm leading-[1.62] text-graphite">
+                <div className="mt-3.5 space-y-2 text-justify text-sm leading-[1.65] text-graphite">
                   <p>{sys.approach}</p>
                   <p className="text-oxblood-ink">{sys.outcome}</p>
                 </div>
@@ -57,7 +57,7 @@ export function ProjectsDossier() {
         </div>
       </div>
 
-      {/* 2. Unified Chronological Project Grid (Newest -> Previous, Additional merged in) */}
+      {/* 2. Unified Chronological Project Grid (Newest -> Previous) */}
       <div className="border-t border-[#8e6f54]/20 pt-8">
         <ProjectsArchiveClient />
       </div>
