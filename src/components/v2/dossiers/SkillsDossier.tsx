@@ -1,84 +1,80 @@
 import { CAPABILITY_GROUPS } from "@/data/portfolio";
+import { ToolLogo } from "@/components/v2/dossiers/ToolLogo";
 
-const CORE_DAILY_TOOLS = new Set([
-  "SQL",
-  "Python (Pandas, Scikit-learn, Seaborn)",
+const CV_SOFTWARE_STACK = [
   "Python",
+  "SQL",
   "n8n",
   "JavaScript",
-  "SQL Credit Risk Triggers",
-  "Power BI",
   "Tableau",
+  "Power BI",
+  "Looker Studio",
   "PostgreSQL",
+  "Django",
   "Next.js",
-]);
+  "React.js",
+  "Tailwind CSS",
+  "Supabase",
+  "Midtrans",
+  "Git / GitHub",
+  "Blender 3D",
+  "Figma",
+  "Excel",
+  "Adobe Illustrator",
+  "Photoshop",
+  "Canva",
+];
 
 export function SkillsDossier() {
   return (
-    <div className="space-y-10">
-      {/* Intro & Core Marker Legend */}
-      <div className="flex flex-col justify-between gap-4 border-b border-rule pb-6 md:flex-row md:items-end">
-        <p className="max-w-[62ch] text-base leading-[1.68] text-graphite">
-          Every tool below is grounded in shipped workflows, banking risk
-          operations, BI dashboards, or client web applications — organized by
-          how I apply it in daily work rather than arbitrary percentage bars.
-        </p>
+    <div className="space-y-9">
+      {/* 1. Landscape 2x2 Discipline Grid (Zero D-01..D-04 clutter) */}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {CAPABILITY_GROUPS.map((group) => (
+          <div
+            key={group.discipline}
+            className="flex flex-col justify-between gap-5 rounded-[4px] border border-[#8e6f54]/22 bg-sheet p-6"
+          >
+            <div>
+              <h2 className="font-sans text-lg font-semibold leading-snug text-oxblood-ink">
+                {group.discipline}
+              </h2>
+              <p className="mt-2 text-sm leading-[1.68] text-graphite">
+                {group.howIApplyIt}
+              </p>
+            </div>
 
-        <div className="flex shrink-0 items-center gap-2 font-mono text-xs text-graphite">
-          <span
-            className="inline-block h-2 w-2 bg-crimson"
-            aria-hidden="true"
-          />
-          <span>Core daily production stack</span>
-        </div>
+            <ul className="flex flex-wrap gap-2">
+              {group.tools.map((tool) => (
+                <li
+                  key={tool}
+                  className="inline-flex items-center gap-2 rounded-[4px] border border-[#8e6f54]/22 bg-[#f7f1e6]/70 px-2.5 py-1.5 text-xs font-medium text-oxblood-ink"
+                >
+                  <ToolLogo name={tool} />
+                  <span>{tool}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
-      {/* Swiss 2x2 Crosshair Hairline Matrix */}
-      <div className="grid grid-cols-1 border-b border-rule md:grid-cols-2">
-        {CAPABILITY_GROUPS.map((group, idx) => {
-          const isLeft = idx % 2 === 0;
-          const isTop = idx < 2;
-          return (
-            <div
-              key={group.discipline}
-              className={`flex flex-col justify-between gap-6 py-8 ${
-                isLeft ? "md:border-r md:border-rule md:pr-9" : "md:pl-9"
-              } ${isTop ? "border-b border-rule" : "border-b border-rule md:border-b-0"}`}
+      {/* 2. Software & Apps Toolkit Bar with Recognizable App Logos */}
+      <div className="rounded-[4px] border border-[#8e6f54]/22 bg-[#f7f1e6]/65 p-6">
+        <h3 className="font-sans text-base font-semibold text-oxblood-ink">
+          Software &amp; Tools Used
+        </h3>
+        <ul className="mt-4 flex flex-wrap gap-2.5">
+          {CV_SOFTWARE_STACK.map((app) => (
+            <li
+              key={app}
+              className="inline-flex items-center gap-2 rounded-full border border-[#8e6f54]/25 bg-sheet px-3.5 py-1.5 text-xs font-medium text-oxblood-ink shadow-[0_1px_2px_rgba(62,38,20,0.05)]"
             >
-              <div>
-                <p className="font-mono text-xs font-semibold tracking-[0.08em] text-crimson tabular-nums">
-                  D-0{idx + 1}
-                </p>
-                <h2 className="mt-1.5 font-sans text-xl font-semibold leading-snug text-obsidian">
-                  {group.discipline}
-                </h2>
-                <p className="mt-2.5 text-sm leading-[1.7] text-graphite">
-                  {group.howIApplyIt}
-                </p>
-              </div>
-
-              <ul className="flex flex-wrap gap-2">
-                {group.tools.map((tool) => {
-                  const isCore = CORE_DAILY_TOOLS.has(tool);
-                  return (
-                    <li
-                      key={tool}
-                      className="inline-flex items-center gap-2 border border-rule bg-desk px-2.5 py-1 font-mono text-xs text-obsidian"
-                    >
-                      {isCore && (
-                        <span
-                          className="inline-block h-1.5 w-1.5 bg-crimson"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>{tool}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
+              <ToolLogo name={app} />
+              <span>{app}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

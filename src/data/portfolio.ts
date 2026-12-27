@@ -100,6 +100,9 @@ export const PORTFOLIO_PROFILE = {
   shortName: "Anak Agung Gede Bagus Krishna Maha Putra",
   roleLine:
     "Data Analytics · Workflow & AI Automation · Credit Risk Systems",
+  currentPositionLine: "Credit Risk Analytics - Superbank",
+  interestsLine:
+    "Data Analytics · Data Science · Data Engineering · AI & Workflow Automation",
   heroSummary:
     "Information Systems graduate from President University, currently working in Credit Risk Analytics at PT Superbank Indonesia. I design SQL triggers, n8n/Python automation workflows, BI dashboards, and full-stack web tools that replace repetitive manual work with reliable systems.",
   photoUrl: "/profile.jpg",

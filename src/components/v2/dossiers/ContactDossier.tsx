@@ -1,161 +1,126 @@
 import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { PORTFOLIO_PROFILE } from "@/data/portfolio";
-import { ArchivalSealSvg } from "@/components/v2/ArchivalArtifacts";
 import { CopyEmailButton } from "@/components/v2/dossiers/CopyEmailButton";
 
 export function ContactDossier() {
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-      {/* Left Column: Direct Availability Statement & Primary Actions */}
-      <div className="space-y-6 lg:col-span-5">
-        <p className="font-sans text-xl font-semibold leading-[1.35] text-obsidian sm:text-2xl">
-          Open to full-time Data, Analytics, and AI / Workflow Automation roles
-          — plus selected freelance builds.
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+      {/* Left: Simple Warm Thank You Note */}
+      <div className="space-y-5 lg:col-span-5">
+        <h2 className="font-sans text-2xl font-semibold leading-snug text-oxblood-ink sm:text-3xl">
+          Thank you for visiting my portfolio.
+        </h2>
+        <p className="text-[15px] leading-[1.7] text-graphite">
+          If you would like to discuss opportunities in Data Analytics, Data
+          Science, Data Engineering, AI &amp; Workflow Automation, or a
+          freelance project, feel free to reach out through any of the channels
+          here.
         </p>
 
-        <p className="text-sm leading-[1.7] text-graphite">
-          If you are hiring for Data Analyst, Data Engineering, Credit Risk
-          Analytics, or n8n/SQL automation teams — or want to discuss a custom
-          web or BI dashboard project — reach out directly via WhatsApp or
-          email.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3 pt-1">
           <a
             href={`mailto:${PORTFOLIO_PROFILE.links.email}`}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] bg-crimson px-5 py-2.5 text-sm font-medium text-sheet transition-colors hover:bg-crimson-dark active:scale-[0.98]"
+            className="focus-on-cream inline-flex min-h-[42px] items-center gap-2 rounded-[4px] bg-gradient-to-b from-[#872622] to-[#711d1a] px-5 py-2 text-sm font-medium text-linen shadow-[inset_0_1px_0_rgba(255,232,222,0.32),0_1.5px_0_#440e0d] transition-all hover:from-[#922a26] hover:to-[#79201d]"
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
-            <span>Email Krishna</span>
+            <span>Send Email</span>
           </a>
-
           <CopyEmailButton email={PORTFOLIO_PROFILE.links.email} />
-        </div>
-
-        <div className="border-t border-rule pt-5 text-xs leading-relaxed text-graphite">
-          <p className="font-semibold text-obsidian">
-            {PORTFOLIO_PROFILE.fullName}
-          </p>
-          <p className="mt-0.5">
-            {PORTFOLIO_PROFILE.education.degree} ·{" "}
-            {PORTFOLIO_PROFILE.education.institution} (
-            {PORTFOLIO_PROFILE.education.period})
-          </p>
         </div>
       </div>
 
-      {/* Right Column: Heavy Obsidian Letterpress Calling Card */}
-      <div className="lg:col-span-7">
-        <div className="relative rounded-[8px] border border-obsidian bg-obsidian p-6 text-sheet shadow-archival-box sm:p-8">
-          <div className="flex items-start justify-between gap-4 border-b border-sheet/15 pb-5">
-            <div>
-              <p className="font-mono text-[11px] tracking-[0.1em] text-manila uppercase">
-                Direct Dispatch Card
-              </p>
-              <h2 className="mt-1.5 font-sans text-lg font-semibold text-sheet sm:text-xl">
-                {PORTFOLIO_PROFILE.fullName}
-              </h2>
-              <p className="mt-1 text-xs text-archival-grey">
-                {PORTFOLIO_PROFILE.roleLine}
-              </p>
-            </div>
-            <ArchivalSealSvg className="h-14 w-14 shrink-0 text-crimson" />
+      {/* Right: Clean Landscape Contact Information Grid (Zero Stamp, Zero Clutter) */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:col-span-7">
+        <a
+          href={PORTFOLIO_PROFILE.links.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="focus-on-cream group flex flex-col justify-between rounded-[4px] border border-[#8e6f54]/25 bg-[#f7f1e6]/70 p-5 transition-colors hover:border-burgundy"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-burgundy">
+            <span className="inline-flex items-center gap-1.5">
+              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>WhatsApp</span>
+            </span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
           </div>
+          <p className="mt-3 font-sans text-base font-semibold text-oxblood-ink tabular-nums">
+            {PORTFOLIO_PROFILE.links.phoneDisplay}
+          </p>
+        </a>
 
-          <ul className="mt-2 divide-y divide-sheet/12">
-            {/* WhatsApp */}
-            <li>
-              <a
-                href={PORTFOLIO_PROFILE.links.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-on-dark group flex min-h-[52px] flex-col justify-between gap-1 py-3.5 transition-colors hover:text-manila sm:flex-row sm:items-center"
-              >
-                <span className="inline-flex items-center gap-2 font-mono text-xs text-archival-grey">
-                  <MessageCircle
-                    className="h-3.5 w-3.5 text-manila"
-                    aria-hidden="true"
-                  />
-                  <span>WHATSAPP</span>
-                </span>
-                <span className="inline-flex items-center gap-2 font-sans text-base font-medium text-sheet group-hover:text-manila tabular-nums">
-                  <span>{PORTFOLIO_PROFILE.links.phoneDisplay}</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </a>
-            </li>
+        <a
+          href={`mailto:${PORTFOLIO_PROFILE.links.email}`}
+          className="focus-on-cream group flex flex-col justify-between rounded-[4px] border border-[#8e6f54]/25 bg-[#f7f1e6]/70 p-5 transition-colors hover:border-burgundy"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-burgundy">
+            <span>Email</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </div>
+          <p className="mt-3 break-all font-sans text-sm font-semibold text-oxblood-ink">
+            {PORTFOLIO_PROFILE.links.email}
+          </p>
+        </a>
 
-            {/* Email */}
-            <li>
-              <a
-                href={`mailto:${PORTFOLIO_PROFILE.links.email}`}
-                className="focus-on-dark group flex min-h-[52px] flex-col justify-between gap-1 py-3.5 transition-colors hover:text-manila sm:flex-row sm:items-center"
-              >
-                <span className="font-mono text-xs text-archival-grey">
-                  EMAIL
-                </span>
-                <span className="inline-flex items-center gap-2 break-all font-sans text-sm font-medium text-sheet group-hover:text-manila sm:text-base">
-                  <span>{PORTFOLIO_PROFILE.links.email}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </span>
-              </a>
-            </li>
+        <a
+          href={PORTFOLIO_PROFILE.links.linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="focus-on-cream group flex flex-col justify-between rounded-[4px] border border-[#8e6f54]/25 bg-[#f7f1e6]/70 p-5 transition-colors hover:border-burgundy"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-burgundy">
+            <span>LinkedIn</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </div>
+          <p className="mt-3 font-sans text-sm font-semibold text-oxblood-ink">
+            linkedin.com/in/agung-krishna
+          </p>
+        </a>
 
-            {/* LinkedIn */}
-            <li>
-              <a
-                href={PORTFOLIO_PROFILE.links.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-on-dark group flex min-h-[52px] flex-col justify-between gap-1 py-3.5 transition-colors hover:text-manila sm:flex-row sm:items-center"
-              >
-                <span className="font-mono text-xs text-archival-grey">
-                  LINKEDIN
-                </span>
-                <span className="inline-flex items-center gap-2 font-sans text-base font-medium text-sheet group-hover:text-manila">
-                  <span>linkedin.com/in/agung-krishna</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </a>
-            </li>
+        <a
+          href={PORTFOLIO_PROFILE.links.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="focus-on-cream group flex flex-col justify-between rounded-[4px] border border-[#8e6f54]/25 bg-[#f7f1e6]/70 p-5 transition-colors hover:border-burgundy"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-burgundy">
+            <span>GitHub</span>
+            <ArrowUpRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              aria-hidden="true"
+            />
+          </div>
+          <p className="mt-3 font-sans text-sm font-semibold text-oxblood-ink">
+            github.com/Krishna478010
+          </p>
+        </a>
 
-            {/* GitHub */}
-            <li>
-              <a
-                href={PORTFOLIO_PROFILE.links.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-on-dark group flex min-h-[52px] flex-col justify-between gap-1 py-3.5 transition-colors hover:text-manila sm:flex-row sm:items-center"
-              >
-                <span className="font-mono text-xs text-archival-grey">
-                  GITHUB
-                </span>
-                <span className="inline-flex items-center gap-2 font-sans text-base font-medium text-sheet group-hover:text-manila">
-                  <span>github.com/Krishna478010</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </a>
-            </li>
-
-            {/* CV & Supporting Documents */}
-            <li>
-              <a
-                href={PORTFOLIO_PROFILE.links.driveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-on-dark group flex min-h-[52px] flex-col justify-between gap-1 py-3.5 transition-colors hover:text-manila sm:flex-row sm:items-center"
-              >
-                <span className="font-mono text-xs text-archival-grey">
-                  DOCUMENTS
-                </span>
-                <span className="inline-flex items-center gap-2 font-sans text-base font-medium text-sheet group-hover:text-manila">
-                  <span>CV &amp; Supporting Docs (Google Drive)</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </a>
-            </li>
-          </ul>
-        </div>
+        <a
+          href={PORTFOLIO_PROFILE.links.driveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="focus-on-cream group flex items-center justify-between rounded-[4px] border border-[#8e6f54]/25 bg-[#f7f1e6]/70 p-5 transition-colors hover:border-burgundy sm:col-span-2"
+        >
+          <div>
+            <p className="text-xs font-medium text-burgundy">Documents</p>
+            <p className="mt-1 font-sans text-sm font-semibold text-oxblood-ink">
+              CV &amp; Supporting Documents (Google Drive)
+            </p>
+          </div>
+          <ArrowUpRight
+            className="h-4 w-4 shrink-0 text-burgundy transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
+        </a>
       </div>
     </div>
   );

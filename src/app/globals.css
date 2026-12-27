@@ -17,6 +17,33 @@
   --color-rule: #e6e5e2;
   --color-rule-strong: #c9c6c0;
 
+  /* Landing Two-Tone Oxblood & Warm Linen Palette (scoped strictly to box-overview landing) */
+  --color-oxblood-floor: #2d0807;
+  --color-oxblood-bot: #440e0d;
+  --color-oxblood-ink: #4a100f;
+  --color-oxblood: #5a1514;
+  --color-oxblood-lit: #6e1d1b;
+  --color-burgundy: #7b211e;
+  --color-burgundy-hover: #621816;
+  --color-linen: #faf4e8;
+  --color-linen-soft: #efe4d2;
+  --color-linen-muted: #e4d5be;
+  --color-linen-parchment: #ede0cd;
+
+  /* Landing Cream Archival Storage Box Tokens (scoped strictly to box-overview) */
+  --color-cream-box-rim: #f7f0e3;
+  --color-cream-box-top: #f4ece0;
+  --color-cream-box-mid: #ece0ce;
+  --color-cream-box-bot: #e2d2ba;
+  --color-cream-box-side-lit: #dfd0b8;
+  --color-cream-box-side-shade: #c7b294;
+  --color-cream-box-back-top: #cab597;
+  --color-cream-box-back-bot: #997f62;
+  --color-cream-box-floor: #7a6148;
+  --color-cream-box-border: #7d5f4d;
+  --color-cream-box-edge: #6e5040;
+  --color-burgundy-card: #822420;
+
   --font-display: var(--font-barlow-condensed), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-ibm-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
@@ -59,6 +86,21 @@ body {
   outline-offset: 2px;
 }
 
+.focus-on-cream:focus-visible {
+  outline: 2px solid #4a100f;
+  outline-offset: 2px;
+}
+
+.focus-folder-root:focus-visible {
+  outline: none;
+}
+
+.group:focus-visible .focus-folder-tab {
+  outline: 2px solid #4a100f;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #faf4e8;
+}
+
 a {
   text-underline-offset: 4px;
 }
@@ -77,6 +119,31 @@ a {
     linear-gradient(to bottom, rgba(140, 140, 140, 0.22) 1px, transparent 1px);
   background-size: 32px 32px, 32px 32px, 160px 160px, 160px 160px;
   background-position: top center;
+}
+
+/* Tactile matte cardstock paper grain (no external asset needed) */
+.cardstock-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: multiply;
+}
+
+/* Authentic die-cut slanted file folder tab shoulders */
+.folder-ear-cut {
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 100%, 0% 100%);
+}
+
+/* Subtle tactile relief reserved for outer box cover typography */
+.text-emboss-title {
+  text-shadow:
+    0 1px 0 rgba(255, 252, 246, 0.8),
+    0 1.5px 2px rgba(58, 24, 14, 0.14);
+}
+
+.text-letterpress-ink {
+  text-shadow:
+    0 1px 0 rgba(255, 252, 246, 0.85),
+    0 1px 1.5px rgba(58, 24, 14, 0.08);
 }
 
 /* Multi-stop realistic cardstock & box shadows */

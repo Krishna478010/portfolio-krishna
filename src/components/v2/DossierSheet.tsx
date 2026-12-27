@@ -37,122 +37,90 @@ export function DossierSheet({
       initial={
         reducedMotion
           ? { opacity: 0 }
-          : { opacity: 0, y: 70, rotateX: 14, scale: 0.97 }
+          : { opacity: 0, y: 40, rotateX: 8, scale: 0.985 }
       }
       animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
       transition={
         reducedMotion
           ? { duration: 0.14 }
-          : { type: "spring", duration: 0.55, bounce: 0 }
+          : { type: "spring", duration: 0.48, bounce: 0 }
       }
-      style={{ transformPerspective: 1400, transformOrigin: "50% 0%" }}
-      className="mx-auto w-full max-w-6xl px-3 pb-16 pt-0 sm:px-6 md:px-10 md:pb-24"
+      style={{ transformPerspective: 1500, transformOrigin: "50% 0%" }}
+      className="mx-auto w-full max-w-[1340px] px-3 pb-16 pt-0 sm:px-6 lg:px-10 md:pb-20"
     >
-      {/* Folder cover backing: the dossier is a sheet resting inside its folder */}
+      {/* 2-Tone Folder Backing (Burgundy on 01/03/05, Cream on 02/04) */}
       <div
-        className={`relative rounded-b-[10px] p-1.5 shadow-dossier-sheet sm:p-2.5 ${meta.tabBgClass}`}
+        className={`relative rounded-b-[12px] p-2 shadow-dossier-sheet sm:p-3 ${meta.tabBgClass} ${meta.tabBorderClass} border-t-0`}
       >
-        {/* Second sheet edge peeking behind the main paper */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-4 bottom-0.5 top-3 rotate-[0.4deg] border border-obsidian/10 bg-[#F3F1EC] sm:inset-x-6"
-        />
-      <div className="relative border border-obsidian/12 bg-sheet shadow-[0_2px_6px_rgba(17,17,17,0.08)]">
-        {/* Colored top binding bar matching active folder */}
-        <div
-          aria-hidden="true"
-          className="h-[3px] w-full"
-          style={{ backgroundColor: meta.accentHex }}
-        />
-
-        {/* Dossier Sheet Masthead */}
-        <div className="flex flex-col justify-between gap-4 border-b border-rule px-5 py-7 sm:px-10 md:flex-row md:items-end md:px-12 md:py-9">
-          <div>
-            <p className="font-mono text-xs font-medium tracking-[0.08em] text-graphite uppercase tabular-nums">
-              Folio {meta.index} / 05 · {meta.documentTitle}
-            </p>
+        {/* Crisp Warm White Portfolio Sheet inside the Folder */}
+        <div className="relative rounded-[4px] border border-[#8e6f54]/18 bg-[#fdfbf7] shadow-[0_2px_10px_rgba(48,26,14,0.08)]">
+          {/* Clean Minimal Section Header (zero Folio/Esc clutter) */}
+          <div className="flex items-baseline justify-between gap-4 border-b border-[#8e6f54]/18 px-6 py-6 sm:px-10 lg:px-12">
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="mt-1.5 font-display text-4xl font-bold leading-[1.02] tracking-[-0.015em] text-obsidian uppercase outline-none sm:text-5xl"
+              className="font-display text-4xl font-bold leading-none tracking-[-0.015em] text-oxblood-ink uppercase outline-none sm:text-5xl"
             >
               {meta.label}
             </h1>
-          </div>
-
-          <p className="no-print font-mono text-xs text-graphite">
-            <span className="hidden sm:inline">
-              Press <span className="text-obsidian">Esc</span> to return to
-              Portfolio Box
+            <span className="font-mono text-xs font-medium text-oxblood-lit/70 tabular-nums">
+              {meta.index}
             </span>
-          </p>
-        </div>
-
-        {/* Generous Uncramped Reading Sheet Content */}
-        <div className="px-5 py-8 sm:px-10 md:px-12 md:py-12">{children}</div>
-
-        {/* Bottom Folio Step Navigation */}
-        <nav
-          aria-label="Adjacent dossier navigation"
-          className="no-print flex flex-wrap items-center justify-between gap-4 border-t border-rule bg-desk/60 px-5 py-5 sm:px-10 md:px-12"
-        >
-          <div>
-            {prevFolder ? (
-              <button
-                type="button"
-                onClick={() => onSelectFolder(prevFolder.id)}
-                className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-obsidian transition-colors hover:text-crimson"
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {prevFolder.index} · {prevFolder.label}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onBackToBox}
-                className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-graphite transition-colors hover:text-obsidian"
-              >
-                <Folder className="h-4 w-4" aria-hidden="true" />
-                <span>Back to Portfolio Box</span>
-              </button>
-            )}
           </div>
 
-          <button
-            type="button"
-            onClick={onBackToBox}
-            className="hidden cursor-pointer font-mono text-xs text-graphite underline decoration-rule-strong transition-colors hover:text-obsidian sm:inline"
+          {/* Spacious Landscape Reading Area */}
+          <div className="px-6 py-8 sm:px-10 lg:px-12 lg:py-10">{children}</div>
+
+          {/* Clean Adjacent Section Footer */}
+          <nav
+            aria-label="Adjacent section navigation"
+            className="no-print flex flex-wrap items-center justify-between gap-4 border-t border-[#8e6f54]/18 bg-[#f7f1e6]/65 px-6 py-4 sm:px-10 lg:px-12"
           >
-            Return to Box Cover
-          </button>
+            <div>
+              {prevFolder ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectFolder(prevFolder.id)}
+                  className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-oxblood-ink transition-colors hover:text-burgundy"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>{prevFolder.label}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onBackToBox}
+                  className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-graphite transition-colors hover:text-oxblood-ink"
+                >
+                  <Folder className="h-4 w-4" aria-hidden="true" />
+                  <span>Portfolio Box</span>
+                </button>
+              )}
+            </div>
 
-          <div>
-            {nextFolder ? (
-              <button
-                type="button"
-                onClick={() => onSelectFolder(nextFolder.id)}
-                className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-obsidian transition-colors hover:text-crimson"
-              >
-                <span>
-                  {nextFolder.index} · {nextFolder.label}
-                </span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onBackToBox}
-                className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-crimson transition-colors hover:text-crimson-dark"
-              >
-                <span>Return to Portfolio Box</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </nav>
-      </div>
+            <div>
+              {nextFolder ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectFolder(nextFolder.id)}
+                  className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-oxblood-ink transition-colors hover:text-burgundy"
+                >
+                  <span>{nextFolder.label}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onBackToBox}
+                  className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-burgundy transition-colors hover:text-burgundy-hover"
+                >
+                  <span>Portfolio Box</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </nav>
+        </div>
       </div>
     </m.section>
   );

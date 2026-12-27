@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import Image from "next/image";
 import {
   m,
   useMotionValue,
@@ -11,11 +10,6 @@ import {
 import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import { FOLDERS, type FolderId, type FolderMeta } from "@/data/folders";
 import { PORTFOLIO_PROFILE } from "@/data/portfolio";
-import { PROFILE_IMAGE } from "@/data/projectImages";
-import {
-  ArchivalSealSvg,
-  BinderClipSvg,
-} from "@/components/v2/ArchivalArtifacts";
 
 interface BoxProps {
   onOpenFolder: (folderId: FolderId) => void;
@@ -41,44 +35,42 @@ interface SceneConfig {
 }
 
 const DESKTOP: SceneConfig = {
-  W: 820,
-  H: 270,
-  D: 380,
-  F: 360,
-  tabH: 42,
-  tilt: -17,
-  perspective: 1800,
-  sceneH: 600,
-  worldTop: 270,
-  folderZ: [140, 74, 8, -58, -124],
-  liftHover: 64,
+  W: 850,
+  H: 368,
+  D: 370,
+  F: 478,
+  tabH: 44,
+  tilt: -18,
+  perspective: 1950,
+  sceneH: 590,
+  worldTop: 170,
+  folderZ: [136, 70, 4, -62, -128],
+  liftHover: 108,
 };
 
 const MOBILE: SceneConfig = {
-  W: 330,
-  H: 196,
-  D: 420,
-  F: 295,
+  W: 300,
+  H: 264,
+  D: 330,
+  F: 364,
   tabH: 44,
-  tilt: -28,
-  perspective: 1150,
-  sceneH: 590,
-  worldTop: 215,
-  folderZ: [164, 88, 12, -64, -140],
+  tilt: -25,
+  perspective: 1450,
+  sceneH: 550,
+  worldTop: 185,
+  folderZ: [122, 62, 2, -58, -118],
   liftHover: 0,
 };
 
-/* Depth shading: rear folders sit in the box's shadow */
-const depthShade = (idx: number) => `rgba(0,0,0,${0.04 + idx * 0.07})`;
+/* Uniform folder tone: 01 = 03 = 05 (burgundy) and 02 = 04 (cream) */
 
 /* -------------------------------------------------------------------------- */
-/* Shared box shell: floor, back wall, side walls, rim                         */
+/* Shared box shell: floor, back wall, side walls, matte board thickness rims */
 /* -------------------------------------------------------------------------- */
 function BoxShell({ c }: { c: SceneConfig }) {
-  const wall = "absolute border border-white/[0.06]";
   return (
     <>
-      {/* Floor */}
+      {/* Box Interior Floor */}
       <div
         aria-hidden="true"
         className="absolute"
@@ -88,83 +80,103 @@ function BoxShell({ c }: { c: SceneConfig }) {
           left: 0,
           top: c.H - c.D / 2,
           transform: "rotateX(90deg)",
-          background: "#0b0b0b",
+          background:
+            "radial-gradient(ellipse at center, #5e4835 0%, #433223 100%)",
         }}
       />
-      {/* Back wall (inner face) */}
+
+      {/* Back Inner Wall (shaded naturally inside the box) */}
       <div
         aria-hidden="true"
-        className={wall}
+        className="absolute overflow-hidden"
         style={{
           width: c.W,
           height: c.H,
           left: 0,
           top: 0,
           transform: `translateZ(${-c.D / 2}px)`,
-          background: "linear-gradient(to bottom, #262626, #121212 70%)",
+          background:
+            "linear-gradient(to bottom, #bca488 0%, #8f775d 45%, #5f4b38 100%)",
+          boxShadow: "inset 0 2px 10px rgba(36, 20, 10, 0.25)",
         }}
-      />
-      {/* Left wall */}
+      >
+        <span className="cardstock-grain absolute inset-0 opacity-70" />
+      </div>
+
+      {/* Left Inner/Outer Wall */}
       <div
         aria-hidden="true"
-        className={wall}
+        className="absolute overflow-hidden"
         style={{
           width: c.D,
           height: c.H,
           left: (c.W - c.D) / 2,
           top: 0,
           transform: `rotateY(-90deg) translateZ(${c.W / 2}px)`,
-          background: "linear-gradient(to right, #0f0f0f, #1f1f1f)",
+          background:
+            "linear-gradient(to right, #b69e82 0%, #d5c3a8 58%, #e4d5be 100%)",
+          boxShadow: "inset 0 1px 0 rgba(255, 251, 244, 0.55)",
         }}
-      />
-      {/* Right wall */}
+      >
+        <span className="cardstock-grain absolute inset-0 opacity-60" />
+      </div>
+
+      {/* Right Inner/Outer Wall */}
       <div
         aria-hidden="true"
-        className={wall}
+        className="absolute overflow-hidden"
         style={{
           width: c.D,
           height: c.H,
           left: (c.W - c.D) / 2,
           top: 0,
           transform: `rotateY(90deg) translateZ(${c.W / 2}px)`,
-          background: "linear-gradient(to left, #0f0f0f, #1f1f1f)",
+          background:
+            "linear-gradient(to left, #a99074 0%, #cbb79b 58%, #d9c7ad 100%)",
+          boxShadow: "inset 0 1px 0 rgba(255, 251, 244, 0.45)",
         }}
-      />
-      {/* Top rims (wall thickness) */}
+      >
+        <span className="cardstock-grain absolute inset-0 opacity-60" />
+      </div>
+
+      {/* Top Board Thickness Rims (12px realistic laminated board edge, no cartoon dark outline) */}
       <div
         aria-hidden="true"
         className="absolute"
         style={{
           width: c.W,
-          height: 14,
+          height: 12,
           left: 0,
-          top: -7,
-          transform: `translateZ(${-c.D / 2 + 7}px) rotateX(90deg)`,
-          background: "#2a2a2a",
+          top: -6,
+          transform: `translateZ(${-c.D / 2 + 6}px) rotateX(90deg)`,
+          background: "linear-gradient(to bottom, #f9f2e6, #e8dbc7)",
+          boxShadow: "inset 0 0 0 1px rgba(110, 80, 60, 0.22)",
         }}
       />
       <div
         aria-hidden="true"
         className="absolute"
         style={{
-          width: c.D,
-          height: 14,
-          left: (c.W - c.D) / 2,
-          top: -7,
-          transform: `rotateY(-90deg) translateZ(${c.W / 2 - 7}px) rotateX(90deg)`,
-          background: "#2a2a2a",
+          width: 12,
+          height: c.D - 12,
+          left: 0,
+          top: -(c.D - 12) / 2,
+          transform: "translateZ(6px) rotateX(90deg)",
+          background: "linear-gradient(to right, #f7efe2, #e5d7c1)",
+          boxShadow: "inset 0 0 0 1px rgba(110, 80, 60, 0.20)",
         }}
       />
       <div
         aria-hidden="true"
         className="absolute"
         style={{
-          width: c.D,
-          height: 14,
-          left: (c.W - c.D) / 2,
-          top: -7,
-          transform: `rotateY(90deg) translateZ(${c.W / 2 - 7}px) rotateX(90deg)`,
-          background: "#2a2a2a",
+          width: 12,
+          height: c.D - 12,
+          left: c.W - 12,
+          top: -(c.D - 12) / 2,
+          transform: "translateZ(6px) rotateX(90deg)",
+          background: "linear-gradient(to left, #efe3d0, #dfd0b8)",
+          boxShadow: "inset 0 0 0 1px rgba(110, 80, 60, 0.22)",
         }}
       />
     </>
@@ -172,7 +184,7 @@ function BoxShell({ c }: { c: SceneConfig }) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* A single physical folder standing inside the box                            */
+/* A single physical die-cut archival folder standing inside the box           */
 /* -------------------------------------------------------------------------- */
 function Folder3D({
   folder,
@@ -196,16 +208,16 @@ function Folder3D({
   buttonRef?: (el: HTMLButtonElement | null) => void;
 }) {
   const reducedMotion = useReducedMotion();
-  const inset = variant === "desktop" ? 18 : 12;
+  const inset = variant === "desktop" ? 16 : 12;
 
   const tabStyle =
     variant === "desktop"
-      ? { left: `calc(${idx * 20}% + 4px)`, width: "calc(20% - 8px)" }
+      ? { left: `calc(${idx * 20}% + 2px)`, width: "calc(20% - 4px)" }
       : idx % 2 === 0
-        ? { left: 0, width: "66%" }
-        : { right: 0, width: "66%" };
+        ? { left: 0, width: "76%" }
+        : { right: 0, width: "76%" };
 
-  const y = pulling ? -c.F * 0.55 : lifted && !reducedMotion ? -c.liftHover : 0;
+  const y = pulling ? -c.F * 0.55 : lifted ? -c.liftHover : 0;
 
   return (
     <m.button
@@ -218,116 +230,160 @@ function Folder3D({
         if (e.currentTarget.matches(":focus-visible")) onHover(folder.id);
       }}
       onBlur={() => onHover(null)}
-      aria-label={`Open ${folder.index} ${folder.label} folder — ${folder.teaser}`}
+      aria-label={`Open ${folder.index} ${folder.label} folder — ${folder.hoverHeadline.replace(" →", "")}`}
       initial={false}
-      animate={{ y, opacity: pulling ? 0.9 : 1 }}
+      animate={{ y, opacity: pulling ? 0.92 : 1 }}
       transition={
         reducedMotion
           ? { duration: 0 }
           : pulling
             ? { duration: 0.32, ease: [0.4, 0, 0.2, 1] }
-            : { type: "spring", duration: 0.38, bounce: 0 }
+            : { type: "spring", duration: 0.36, bounce: 0 }
       }
-      className={`group absolute cursor-pointer text-left outline-offset-4 ${
-        folder.id === "contact" ? "focus-on-dark" : ""
-      }`}
+      className="focus-folder-root group pointer-events-none absolute text-left focus:outline-none focus-visible:outline-none"
       style={{
         left: inset,
         width: c.W - inset * 2,
         height: c.F,
         top: c.H - c.F,
         z: c.folderZ[idx],
-        transformStyle: "preserve-3d",
       }}
     >
-      {/* Paper sheets peeking out of the folder */}
+      {/* Crisp white document sheets tucked naturally inside each folder */}
       <span
         aria-hidden="true"
-        className="absolute rounded-t-[3px] border border-obsidian/10 bg-sheet"
+        className="pointer-events-none absolute rounded-t-[2px] bg-[#fdfbf7] shadow-[0_-1px_3px_rgba(38,18,12,0.16)]"
         style={{
-          top: c.tabH - 12,
-          left: variant === "desktop" ? "8%" : "6%",
-          right: variant === "desktop" ? "10%" : "8%",
-          height: 60,
+          top: c.tabH - 14,
+          left: variant === "desktop" ? "7%" : "6%",
+          right: variant === "desktop" ? "11%" : "8%",
+          height: 68,
+          boxShadow:
+            "inset 0 1px 0 rgba(255,255,255,0.95), 0 -1px 3px rgba(38,18,12,0.14)",
         }}
       />
       <span
         aria-hidden="true"
-        className="absolute rounded-t-[3px] border border-obsidian/10 bg-[#F3F1EC]"
+        className="pointer-events-none absolute rounded-t-[2px] bg-[#f4efe5]"
         style={{
-          top: c.tabH - 7,
-          left: variant === "desktop" ? "14%" : "12%",
+          top: c.tabH - 8,
+          left: variant === "desktop" ? "13%" : "11%",
           right: variant === "desktop" ? "5%" : "4%",
-          height: 60,
+          height: 64,
+          boxShadow:
+            "inset 0 1px 0 rgba(255,255,255,0.85), 0 -1px 2px rgba(38,18,12,0.12)",
         }}
       />
 
-      {/* Folder body (front cover) */}
+      {/* Folder Body (matte textured heavy 350gsm cardstock with crisp edge bevel) */}
       <span
-        className={`absolute inset-x-0 bottom-0 rounded-t-[6px] ${folder.tabBgClass} ${folder.tabBorderClass}`}
-        style={{ top: c.tabH - 2 }}
+        className={`pointer-events-auto cursor-pointer absolute inset-x-0 bottom-0 overflow-hidden rounded-t-[4px] ${folder.boxBgClass}`}
+        style={{
+          top: c.tabH - 1,
+          boxShadow: folder.isDarkBoxSurface
+            ? "inset 0 1.5px 0 rgba(255, 224, 214, 0.34), inset 0 -1px 0 rgba(36, 8, 6, 0.45), 0 -5px 14px rgba(34, 10, 8, 0.32)"
+            : "inset 0 1.5px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(120, 92, 68, 0.22), 0 -5px 14px rgba(48, 28, 16, 0.20)",
+        }}
       >
+        {/* Matte paper grain + directional lighting */}
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-t-[6px]"
+          className="cardstock-grain pointer-events-none absolute inset-0 opacity-75"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `linear-gradient(to bottom, rgba(255,255,255,0.14), rgba(0,0,0,0) 30%), ${depthShade(idx)}`,
+            background:
+              "linear-gradient(to bottom, rgba(255,250,240,0.06) 0%, rgba(28,8,6,0.06) 100%)",
           }}
         />
         {variant === "desktop" && (
-          <span className="relative block px-5 pt-3">
+          <span className="relative block px-6 pt-3">
             <span
               className={`block font-mono text-[11px] font-medium tracking-[0.06em] uppercase transition-opacity duration-200 ${
                 idx === 0 || lifted ? "opacity-100" : "opacity-0"
-              } ${folder.tabMetaClass}`}
+              } ${folder.boxMetaClass}`}
             >
-              {folder.documentTitle}
+              {folder.hoverLabel}
             </span>
             <span
-              className={`mt-1 block text-[13px] leading-snug transition-opacity duration-200 ${
+              className={`mt-1 block font-sans text-[14.5px] font-semibold leading-snug transition-opacity duration-200 ${
                 lifted ? "opacity-100" : "opacity-0"
-              } ${folder.tabInkClass}`}
+              } ${folder.boxInkClass}`}
             >
-              {folder.teaser} →
+              {folder.hoverHeadline}
+            </span>
+            <span
+              className={`mt-1 block max-w-[78ch] font-sans text-[12.5px] leading-[1.45] transition-opacity duration-200 ${
+                lifted ? "opacity-100" : "opacity-0"
+              } ${folder.boxDescClass}`}
+            >
+              {folder.hoverDescription}
             </span>
           </span>
         )}
       </span>
 
-      {/* Folder tab ear */}
+      {/* Authentic Die-Cut Slanted Folder Tab Ear with 350gsm Bevel */}
       <span
-        className={`absolute top-0 flex items-center justify-between gap-2 rounded-t-[10px] px-3.5 ${folder.tabBgClass} ${folder.tabInkClass} ${folder.tabBorderClass} border-b-0`}
-        style={{ ...tabStyle, height: c.tabH }}
+        className={`focus-folder-tab folder-ear-cut pointer-events-auto cursor-pointer absolute top-0 z-10 flex justify-between overflow-hidden ${
+          variant === "desktop"
+            ? "items-center gap-2 px-4"
+            : "items-start gap-1.5 px-3 pt-1.5"
+        } ${folder.boxBgClass} ${folder.boxInkClass}`}
+        style={{
+          ...tabStyle,
+          height: c.tabH,
+          boxShadow: folder.isDarkBoxSurface
+            ? "inset 0 2px 0 rgba(255, 228, 218, 0.36)"
+            : "inset 0 2px 0 rgba(255, 255, 255, 0.98)",
+        }}
       >
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-t-[10px]"
+          className="cardstock-grain pointer-events-none absolute inset-0 opacity-75"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `linear-gradient(to bottom, rgba(255,255,255,0.16), rgba(0,0,0,0) 60%), ${depthShade(idx)}`,
+            background:
+              "linear-gradient(to bottom, rgba(255,250,240,0.08), rgba(38,14,10,0) 65%)",
           }}
         />
-        <span className="relative flex items-baseline gap-2">
+        <span
+          className={`relative flex items-baseline ${
+            variant === "desktop" ? "gap-2" : "gap-1.5 whitespace-nowrap"
+          }`}
+        >
           <span
-            className={`font-mono text-[11px] font-medium tabular-nums ${folder.tabMetaClass}`}
+            className={`font-mono text-[11px] font-medium tabular-nums ${folder.boxMetaClass}`}
           >
             {folder.index}
           </span>
-          <span className="font-display text-[16px] font-bold tracking-[0.06em] uppercase leading-none">
+          <span
+            className={`font-display font-bold tracking-[0.06em] uppercase leading-none whitespace-nowrap ${
+              variant === "desktop" ? "text-[16px]" : "text-[13.5px]"
+            }`}
+          >
             {folder.label}
           </span>
         </span>
-        <span
-          className={`relative font-mono text-[10px] tabular-nums ${folder.tabMetaClass}`}
-        >
-          {variant === "desktop" ? `[${folder.keyHint}]` : folder.mobileStat}
-        </span>
+        {variant === "mobile" && (
+          <span
+            className={`relative font-mono text-[9.5px] whitespace-nowrap tabular-nums ${folder.boxMetaClass}`}
+          >
+            {folder.mobileStat}
+          </span>
+        )}
       </span>
     </m.button>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* The 3D scene: camera, parallax, box shell, folders, front cover             */
+/* The 3D scene: camera, parallax, tactile cardstock box, folders, cover       */
 /* -------------------------------------------------------------------------- */
 function ArchiveBoxScene({
   c,
@@ -340,12 +396,11 @@ function ArchiveBoxScene({
   const [hoveredId, setHoveredId] = useState<FolderId | null>(null);
   const [pullingId, setPullingId] = useState<FolderId | null>(null);
 
-  const rotX = useMotionValue(reducedMotion ? c.tilt : c.tilt - 12);
+  const rotX = useMotionValue(reducedMotion ? c.tilt : c.tilt - 10);
   const rotY = useMotionValue(0);
   const springX = useSpring(rotX, { stiffness: 90, damping: 20 });
   const springY = useSpring(rotY, { stiffness: 90, damping: 20 });
 
-  // Entrance: camera settles down onto the box
   useEffect(() => {
     rotX.set(c.tilt);
   }, [rotX, c.tilt]);
@@ -356,8 +411,8 @@ function ArchiveBoxScene({
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rotY.set(px * 12);
-    rotX.set(c.tilt - py * 5);
+    rotY.set(px * 10);
+    rotX.set(c.tilt - py * 4.5);
   };
 
   const handlePointerLeave = () => {
@@ -388,21 +443,33 @@ function ArchiveBoxScene({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      {/* Soft contact shadow on the desk */}
+      {/* Two-layer grounded physical desk shadow (ambient + tight contact occlusion) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-[50%]"
         style={{
-          width: c.W * 1.12,
-          height: isDesktop ? 90 : 60,
-          top: c.worldTop + c.H - (isDesktop ? 36 : 20),
+          width: c.W * 1.14,
+          height: isDesktop ? 84 : 56,
+          top: c.worldTop + c.H - (isDesktop ? 26 : 16),
           background:
-            "radial-gradient(ellipse at center, rgba(17,17,17,0.32), rgba(17,17,17,0) 70%)",
-          filter: "blur(6px)",
+            "radial-gradient(ellipse at center, rgba(58, 36, 22, 0.24) 0%, rgba(58, 36, 22, 0.08) 48%, rgba(58, 36, 22, 0) 74%)",
+          filter: "blur(10px)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-[50%]"
+        style={{
+          width: c.W * 0.98,
+          height: isDesktop ? 22 : 16,
+          top: c.worldTop + c.H - (isDesktop ? 6 : 4),
+          background:
+            "radial-gradient(ellipse at center, rgba(44, 24, 14, 0.34) 0%, rgba(44, 24, 14, 0) 75%)",
+          filter: "blur(3px)",
         }}
       />
 
-      {/* World */}
+      {/* 3D World */}
       <m.div
         className="absolute"
         style={{
@@ -446,85 +513,87 @@ function ArchiveBoxScene({
           ))}
         </div>
 
-        {/* Front wall = Portfolio cover */}
+        {/* Front Wall = Handcrafted Matte Linen Archival Storage Box */}
         <div
-          className="absolute inset-0 rounded-b-[6px] text-sheet"
+          className="absolute inset-0 overflow-hidden rounded-b-[4px] text-oxblood-ink"
           style={{
             transform: `translateZ(${c.D / 2}px)`,
             background:
-              "linear-gradient(to bottom, #1d1d1d 0%, #141414 35%, #0d0d0d 100%)",
+              "linear-gradient(175deg, #f7f0e4 0%, #ede1ce 48%, #e1cfb5 100%)",
             boxShadow:
-              "inset 0 2px 0 rgba(255,255,255,0.10), inset 0 -24px 40px rgba(0,0,0,0.35)",
-            transformStyle: "preserve-3d",
+              "inset 0 2px 0 rgba(255, 253, 248, 0.95), inset 0 -18px 34px rgba(84, 54, 34, 0.14), inset 14px 0 22px -18px rgba(84, 54, 34, 0.22), inset -14px 0 22px -18px rgba(84, 54, 34, 0.22), 0 0 0 1px rgba(122, 92, 68, 0.28)",
           }}
         >
-          {/* Label-holder thumb notch on the rim */}
-          <div
+          {/* Matte cardstock paper grain overlay */}
+          <span
             aria-hidden="true"
-            className="absolute left-1/2 top-0 h-3 w-20 -translate-x-1/2 rounded-b-full bg-[#050505]"
+            className="cardstock-grain pointer-events-none absolute inset-0 opacity-80"
           />
 
-          {/* Polaroid clipped onto the box rim */}
+          {/* Subtle physical box fold-crease lines along left & right edges */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-3.5 w-px bg-gradient-to-b from-white/50 via-[#9d8267]/20 to-[#9d8267]/25"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-3.5 w-px bg-gradient-to-b from-white/40 via-[#9d8267]/20 to-[#9d8267]/25"
+          />
+
+          {/* Recessed die-cut thumb notch on the top box lip */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute z-10 rotate-[4deg]"
-            style={
-              isDesktop
-                ? { right: 44, top: -46 }
-                : { right: 18, top: -40 }
-            }
-          >
-            <BinderClipSvg
-              className={`absolute left-1/2 -translate-x-1/2 ${
-                isDesktop ? "-top-6 h-9 w-7" : "-top-5 h-7 w-6"
-              }`}
-            />
-            <div
-              className={`border border-obsidian/15 bg-sheet p-1 pb-3 shadow-[0_6px_14px_rgba(0,0,0,0.35)] ${
-                isDesktop ? "w-[66px]" : "w-[50px]"
-              }`}
-            >
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-warm">
-                <Image
-                  src={PROFILE_IMAGE}
-                  alt=""
-                  fill
-                  sizes="70px"
-                  placeholder="blur"
-                  className="object-cover object-top"
-                />
-              </div>
-            </div>
-          </div>
+            className="absolute left-1/2 top-0 h-3 w-20 -translate-x-1/2 rounded-b-full bg-[#6b4f3a]/85 shadow-[inset_0_2px_4px_rgba(32,16,8,0.55),0_1px_0_rgba(255,252,245,0.75)]"
+          />
 
           {isDesktop ? (
-            <div className="flex h-full flex-col justify-between px-9 pb-5 pt-7">
-              <div className="flex items-start justify-between gap-6 border-b border-sheet/15 pb-4">
-                <h1 className="font-display text-[4.25rem] font-bold leading-[0.88] tracking-[-0.02em] text-sheet">
+            <div className="relative flex h-full flex-col justify-between px-10 pb-7 pt-7">
+              {/* Subtle archival corner reinforcement ticks (bottom left & right) */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-[#8c6b50]/35 shadow-[-1px_1px_0_rgba(255,252,246,0.65)]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-[#8c6b50]/35 shadow-[1px_1px_0_rgba(255,252,246,0.65)]"
+              />
+
+              {/* Raised 3D Letterpress Title + Debossed Crease Groove */}
+              <div className="pb-4">
+                <h1 className="text-emboss-title font-display text-[4.55rem] font-bold leading-[0.88] tracking-[-0.02em] text-oxblood-ink">
                   PORTFOLIO
                 </h1>
-                <ArchivalSealSvg className="mr-24 h-[70px] w-[70px] shrink-0 text-crimson" />
+                <div
+                  aria-hidden="true"
+                  className="mt-4 h-[2px] w-full bg-gradient-to-r from-[#7d5d45]/35 via-[#7d5d45]/25 to-[#7d5d45]/35 shadow-[0_1px_0_rgba(255,253,248,0.88)]"
+                />
+              </div>
+
+              {/* Subtle recessed archival box label-slot handle in center */}
+              <div
+                aria-hidden="true"
+                className="mx-auto flex h-8 w-44 items-center justify-center rounded-[3px] border border-[#8a6a50]/35 bg-[#e5d5bc]/70 shadow-[inset_0_2px_5px_rgba(64,38,22,0.18),0_1px_0_rgba(255,252,246,0.8)]"
+              >
+                <span className="h-1.5 w-16 rounded-full bg-[#6d4f3a]/35 shadow-[inset_0_1px_2px_rgba(36,18,10,0.45)]" />
               </div>
 
               <div className="flex items-end justify-between gap-6">
                 <div className="min-w-0">
-                  <p className="font-sans text-[22px] font-semibold tracking-[-0.015em] text-sheet">
+                  <p className="text-letterpress-ink font-sans text-[22px] font-semibold leading-snug tracking-[-0.015em] text-oxblood-ink">
                     {PORTFOLIO_PROFILE.fullName}
                   </p>
-                  <p className="mt-1 text-[13px] font-medium text-manila">
-                    {PORTFOLIO_PROFILE.roleLine}
+                  <p className="text-letterpress-ink mt-1.5 text-[14px] font-medium leading-snug text-oxblood-lit">
+                    {PORTFOLIO_PROFILE.currentPositionLine}
                   </p>
-                  <p className="mt-2 text-xs text-archival-grey">
-                    Credit Risk Analytics Intern, PT Superbank Indonesia ·{" "}
-                    {PORTFOLIO_PROFILE.education.institution} (
-                    {PORTFOLIO_PROFILE.education.period})
+                  <p className="text-letterpress-ink mt-1.5 text-[13px] leading-snug text-oxblood">
+                    {PORTFOLIO_PROFILE.interestsLine}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2.5">
+                <div className="flex shrink-0 items-center gap-3">
                   <button
                     type="button"
                     onClick={() => pull("projects")}
-                    className="focus-on-dark inline-flex cursor-pointer items-center gap-2 rounded-[4px] bg-crimson px-4 py-2.5 text-sm font-medium text-sheet transition-colors hover:bg-crimson-dark"
+                    className="focus-on-cream inline-flex cursor-pointer items-center gap-2 rounded-[4px] bg-gradient-to-b from-[#872622] to-[#711d1a] px-4 py-2.5 text-sm font-medium text-linen shadow-[inset_0_1px_0_rgba(255,232,222,0.32),0_1.5px_0_#440e0d,0_4px_8px_rgba(58,18,12,0.22)] transition-all hover:from-[#922a26] hover:to-[#79201d] active:translate-y-[1px]"
                   >
                     <span>Open Projects</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -532,52 +601,39 @@ function ArchiveBoxScene({
                   <button
                     type="button"
                     onClick={onOpenFullDossier}
-                    className="focus-on-dark inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-sheet/20 px-3.5 py-2.5 text-sm font-medium text-sheet transition-colors hover:border-sheet/45 hover:bg-sheet/5"
+                    className="focus-on-cream text-letterpress-ink inline-flex cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#7c5c44]/50 bg-gradient-to-b from-[#faf4e8] to-[#ede0cc] px-3.5 py-2.5 text-sm font-medium text-oxblood-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_1.5px_0_#c4ad8f,0_3px_6px_rgba(62,38,20,0.12)] transition-all hover:from-[#fffaf0] hover:to-[#f2e6d3] active:translate-y-[1px]"
                   >
                     <Layers
-                      className="h-3.5 w-3.5 text-manila"
+                      className="h-3.5 w-3.5 text-burgundy"
                       aria-hidden="true"
                     />
                     <span>View All</span>
                   </button>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between gap-4 border-t border-sheet/12 pt-3 text-[11px] text-archival-grey">
-                <div className="flex flex-wrap gap-x-4">
-                  {PORTFOLIO_PROFILE.institutions.map((org) => (
-                    <span key={org}>{org}</span>
-                  ))}
-                </div>
-                <a
-                  href={PORTFOLIO_PROFILE.links.cvUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="focus-on-dark inline-flex shrink-0 items-center gap-1 font-mono text-sheet transition-colors hover:text-manila"
-                >
-                  <span>CV &amp; Docs</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
             </div>
           ) : (
-            <div className="flex h-full flex-col justify-between px-5 pb-4 pt-5">
-              <div className="flex items-start justify-between gap-3 border-b border-sheet/15 pb-3">
-                <h1 className="font-display text-[2.9rem] font-bold leading-[0.88] tracking-[-0.02em] text-sheet">
+            <div className="relative flex h-full flex-col justify-between px-4 pb-5 pt-4">
+              <div className="pb-2">
+                <h1 className="text-emboss-title font-display text-[2.45rem] font-bold leading-[0.88] tracking-[-0.02em] text-oxblood-ink">
                   PORTFOLIO
                 </h1>
+                <div
+                  aria-hidden="true"
+                  className="mt-2.5 h-[1.5px] w-full bg-[#7d5d45]/30 shadow-[0_1px_0_rgba(255,253,248,0.85)]"
+                />
               </div>
-              <div>
-                <p className="font-sans text-[15px] font-semibold leading-snug text-sheet">
+
+              <div className="pt-1">
+                <p className="text-letterpress-ink font-sans text-[15px] font-semibold leading-snug text-oxblood-ink">
                   {PORTFOLIO_PROFILE.fullName}
                 </p>
-                <p className="mt-1 text-[11px] font-medium leading-snug text-manila">
-                  {PORTFOLIO_PROFILE.roleLine}
+                <p className="text-letterpress-ink mt-1 text-[12px] font-medium leading-snug text-oxblood-lit">
+                  {PORTFOLIO_PROFILE.currentPositionLine}
                 </p>
-              </div>
-              <div className="flex items-center justify-between gap-2 text-[10px] text-archival-grey">
-                <span>PT Superbank Indonesia · President University</span>
-                <ArchivalSealSvg className="h-9 w-9 shrink-0 text-crimson" />
+                <p className="text-letterpress-ink mt-1 text-[11px] leading-snug text-oxblood">
+                  {PORTFOLIO_PROFILE.interestsLine}
+                </p>
               </div>
             </div>
           )}
@@ -596,10 +652,10 @@ export function PortfolioBoxStage({
   folderButtonRefs,
 }: BoxProps) {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-56px)] w-full max-w-6xl flex-col items-center justify-center overflow-x-clip px-4 pb-8 sm:px-6">
-      {/* Desktop / tablet: wide box with staggered tabs */}
+    <div className="mx-auto flex min-h-[calc(100dvh-108px)] w-full max-w-6xl flex-col items-center justify-center overflow-x-clip px-4 pb-6 sm:px-6 min-[375px]:min-h-[calc(100dvh-64px)]">
+      {/* Desktop / tablet: centered tactile 3D archival box with tall folders */}
       <div className="hidden w-full md:block">
-        <div className="origin-top md:scale-[0.84] lg:scale-100">
+        <div className="origin-top md:h-[495px] md:scale-[0.75] lg:h-auto lg:scale-100">
           <ArchiveBoxScene
             c={DESKTOP}
             variant="desktop"
@@ -608,15 +664,11 @@ export function PortfolioBoxStage({
             folderButtonRefs={folderButtonRefs}
           />
         </div>
-        <p className="-mt-6 text-center font-mono text-xs text-graphite md:-mt-20 lg:-mt-6">
-          Hover a folder to lift it out of the box · Click to open · Press{" "}
-          <span className="text-obsidian">1–5</span>
-        </p>
       </div>
 
       {/* Mobile: deep drawer seen from above */}
       <div className="w-full md:hidden">
-        <div className="origin-top max-[360px]:scale-[0.9]">
+        <div className="origin-top max-[374px]:h-[483px] max-[374px]:scale-[0.84]">
           <ArchiveBoxScene
             c={MOBILE}
             variant="mobile"
@@ -624,28 +676,25 @@ export function PortfolioBoxStage({
             onOpenFullDossier={onOpenFullDossier}
           />
         </div>
-        <div className="relative z-20 mt-4 flex items-center justify-between px-1 text-xs text-graphite">
+        <div className="relative z-20 mt-2 flex items-center justify-between px-1 text-xs text-oxblood-ink">
           <button
             type="button"
             onClick={onOpenFullDossier}
-            className="inline-flex items-center gap-1.5 font-medium text-obsidian underline decoration-rule-strong"
+            className="focus-on-cream inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 font-medium text-oxblood-ink underline decoration-burgundy/60 transition-colors hover:text-burgundy hover:decoration-burgundy"
           >
-            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+            <Layers className="h-3.5 w-3.5 text-burgundy" aria-hidden="true" />
             <span>View all sections</span>
           </button>
           <a
             href={PORTFOLIO_PROFILE.links.cvUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-obsidian"
+            className="focus-on-cream inline-flex min-h-[40px] items-center gap-1 font-medium text-oxblood-ink transition-colors hover:text-burgundy"
           >
             <span>Open CV</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
-        <p className="mt-3 text-center font-mono text-[11px] text-graphite">
-          Tap a folder to pull it out of the box
-        </p>
       </div>
     </div>
   );

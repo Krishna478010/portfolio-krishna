@@ -258,36 +258,35 @@ export function PortfolioWorkspace({ dossiers }: PortfolioWorkspaceProps) {
             {announcement}
           </div>
 
-          {/* Minimal Top Utility Strip when viewing the Closed Portfolio Box */}
+          {/* Centered Tactile Archival Dock Navbar when viewing the Closed Portfolio Box */}
           {state.view === "box-overview" && (
-            <header className="no-print mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 md:px-10">
-              <div className="flex items-center gap-2 font-mono text-xs text-graphite">
-                <span
-                  className="inline-block h-2 w-2 rounded-full bg-crimson"
-                  aria-hidden="true"
-                />
-                <span className="font-medium text-obsidian">
-                  KMP · ARCHIVE 2026
-                </span>
-              </div>
-
+            <header className="no-print mx-auto flex h-16 max-w-6xl items-center justify-center px-3 pt-1.5 sm:px-6 md:px-10">
               <nav
-                aria-label="Quick external links"
-                className="flex items-center gap-4 text-xs font-medium text-graphite sm:gap-6"
+                aria-label="Primary portfolio links"
+                className="relative inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[#8e6f54]/35 bg-gradient-to-b from-[#faf4e8]/95 to-[#eee2cf]/95 px-2 py-1.5 text-sm font-medium text-oxblood-ink shadow-[inset_0_1px_0_rgba(255,253,248,0.95),0_2px_0_#d4c2a6,0_8px_20px_rgba(62,38,20,0.10)] backdrop-blur-sm sm:gap-1.5 sm:px-2.5 sm:text-[14.5px]"
               >
                 <button
                   type="button"
                   onClick={openFullDossier}
-                  className="hidden cursor-pointer items-center gap-1.5 text-obsidian transition-colors hover:text-crimson sm:inline-flex"
+                  className="focus-on-cream inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 transition-colors hover:bg-[#7f2320]/10 hover:text-burgundy"
                 >
-                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Layers
+                    className="h-3.5 w-3.5 text-burgundy"
+                    aria-hidden="true"
+                  />
                   <span>View All</span>
                 </button>
+
+                <span
+                  aria-hidden="true"
+                  className="hidden h-4 w-px bg-[#8e6f54]/30 sm:inline-block"
+                />
+
                 <a
                   href={PORTFOLIO_PROFILE.links.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-obsidian"
+                  className="focus-on-cream inline-flex min-h-[36px] items-center rounded-full px-3.5 py-1.5 transition-colors hover:bg-[#7f2320]/10 hover:text-burgundy"
                 >
                   LinkedIn
                 </a>
@@ -295,15 +294,21 @@ export function PortfolioWorkspace({ dossiers }: PortfolioWorkspaceProps) {
                   href={PORTFOLIO_PROFILE.links.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="transition-colors hover:text-obsidian"
+                  className="focus-on-cream inline-flex min-h-[36px] items-center rounded-full px-3.5 py-1.5 transition-colors hover:bg-[#7f2320]/10 hover:text-burgundy"
                 >
                   GitHub
                 </a>
+
+                <span
+                  aria-hidden="true"
+                  className="hidden h-4 w-px bg-[#8e6f54]/30 sm:inline-block"
+                />
+
                 <a
                   href={PORTFOLIO_PROFILE.links.cvUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-obsidian underline decoration-crimson/50 transition-colors hover:text-crimson"
+                  className="focus-on-cream inline-flex min-h-[36px] items-center gap-1 rounded-full bg-gradient-to-b from-[#872622] to-[#711d1a] px-4 py-1.5 font-semibold text-linen shadow-[inset_0_1px_0_rgba(255,232,222,0.32),0_1.5px_0_#440e0d,0_3px_6px_rgba(58,18,12,0.18)] transition-all hover:from-[#922a26] hover:to-[#79201d] active:translate-y-[1px]"
                 >
                   <span>CV</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -353,23 +358,23 @@ export function PortfolioWorkspace({ dossiers }: PortfolioWorkspaceProps) {
 
             {/* STATE 2: Complete Full-Page Dossier Mode (#all) */}
             {state.view === "full-dossier" && (
-              <div className="no-print mx-auto max-w-6xl space-y-10 px-3 py-8 sm:px-6 md:px-10 md:py-12">
-                <div className="flex flex-col justify-between gap-4 border border-obsidian/15 bg-sheet px-6 py-6 shadow-dossier-sheet sm:flex-row sm:items-center sm:px-10">
+              <div className="no-print mx-auto max-w-[1340px] space-y-10 px-3 py-8 sm:px-6 lg:px-10 md:py-10">
+                <div className="flex flex-col justify-between gap-4 rounded-[6px] border border-[#8e6f54]/25 bg-[#fdfbf7] px-6 py-6 shadow-dossier-sheet sm:flex-row sm:items-center sm:px-10">
                   <div>
-                    <p className="font-mono text-xs tracking-[0.08em] text-crimson uppercase">
-                      Complete Archival Record · 01–05
-                    </p>
-                    <h1 className="mt-1 font-display text-3xl font-bold text-obsidian uppercase sm:text-4xl">
+                    <h1 className="font-display text-3xl font-bold text-oxblood-ink uppercase sm:text-4xl">
                       {PORTFOLIO_PROFILE.fullName}
                     </h1>
-                    <p className="mt-1 text-sm text-graphite">
-                      {PORTFOLIO_PROFILE.roleLine}
+                    <p className="mt-1 text-sm font-medium text-oxblood-lit">
+                      {PORTFOLIO_PROFILE.currentPositionLine} ·{" "}
+                      <span className="font-normal text-oxblood">
+                        {PORTFOLIO_PROFILE.interestsLine}
+                      </span>
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-[4px] border border-obsidian/20 bg-desk px-3.5 py-2 text-xs font-medium text-obsidian transition-colors hover:border-obsidian sm:self-center"
+                    className="focus-on-cream inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full border border-[#8e6f54]/35 bg-[#f5ecd9]/75 px-4 py-2 text-xs font-medium text-oxblood-ink transition-colors hover:border-burgundy hover:text-burgundy sm:self-center"
                   >
                     <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Print / Save PDF</span>
@@ -380,32 +385,24 @@ export function PortfolioWorkspace({ dossiers }: PortfolioWorkspaceProps) {
                   <section
                     key={folder.id}
                     id={folder.id}
-                    className="border border-obsidian/15 bg-sheet shadow-dossier-sheet"
+                    className={`rounded-[10px] p-2 shadow-dossier-sheet sm:p-3 ${folder.tabBgClass} ${folder.tabBorderClass}`}
                   >
-                    <div
-                      aria-hidden="true"
-                      className="h-[3px] w-full"
-                      style={{ backgroundColor: folder.accentHex }}
-                    />
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-6 py-6 sm:px-10">
-                      <div>
-                        <p className="font-mono text-xs text-graphite uppercase tabular-nums">
-                          Folio {folder.index} / 05 · {folder.documentTitle}
-                        </p>
-                        <h2 className="mt-1 font-display text-3xl font-bold text-obsidian uppercase">
+                    <div className="rounded-[4px] border border-[#8e6f54]/18 bg-[#fdfbf7]">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#8e6f54]/18 px-6 py-5 sm:px-10">
+                        <h2 className="font-display text-3xl font-bold text-oxblood-ink uppercase">
                           {folder.label}
                         </h2>
+                        <button
+                          type="button"
+                          onClick={() => openFolder(folder.id, false)}
+                          className="cursor-pointer text-xs font-medium text-burgundy underline decoration-burgundy/40 hover:text-burgundy-hover"
+                        >
+                          Open section →
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => openFolder(folder.id, false)}
-                        className="cursor-pointer font-mono text-xs text-crimson underline decoration-crimson/40 hover:text-crimson-dark"
-                      >
-                        Focus folder →
-                      </button>
-                    </div>
-                    <div className="px-6 py-8 sm:px-10">
-                      {dossiers[folder.id]}
+                      <div className="px-6 py-8 sm:px-10">
+                        {dossiers[folder.id]}
+                      </div>
                     </div>
                   </section>
                 ))}

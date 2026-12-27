@@ -25,26 +25,17 @@ export function SwissAutomationSpec() {
   };
 
   return (
-    <div className="border border-obsidian bg-desk p-5 sm:p-7">
-      {/* Blueprint Header */}
-      <div className="flex flex-col gap-4 border-b border-obsidian/15 pb-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="inline-block h-2 w-2 bg-crimson"
-              aria-hidden="true"
-            />
-            <h3 className="font-display text-xl font-bold tracking-[0.04em] text-obsidian uppercase">
-              Interactive Workflow Spec Sheet
-            </h3>
-          </div>
+    <div className="rounded-[4px] border border-[#8e6f54]/25 bg-[#f7f1e6]/75 p-5 sm:p-6">
+      <div className="flex flex-col gap-3.5 border-b border-[#8e6f54]/18 pb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-sans text-base font-semibold text-oxblood-ink">
+            Credit Risk Automation Workflows — PT Superbank Indonesia
+          </h3>
           <span className="font-mono text-xs text-graphite">
-            {activeWorkflow.cadence} cadence ·{" "}
-            {activeWorkflow.stack.join(" · ")}
+            {activeWorkflow.cadence} · {activeWorkflow.stack.join(" · ")}
           </span>
         </div>
 
-        {/* 5 Verified Workflow Selector Buttons */}
         <div
           role="tablist"
           aria-label="Credit risk automation workflows"
@@ -59,10 +50,10 @@ export function SwissAutomationSpec() {
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => handleSelectWorkflow(wf.id)}
-                className={`cursor-pointer border px-3 py-1.5 font-mono text-xs transition-colors ${
+                className={`focus-on-cream cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
-                    ? "border-crimson bg-crimson font-medium text-sheet"
-                    : "border-obsidian/20 bg-sheet text-obsidian hover:border-obsidian"
+                    ? "border-burgundy bg-burgundy text-linen"
+                    : "border-[#8e6f54]/30 bg-sheet text-oxblood-ink hover:border-burgundy hover:text-burgundy"
                 }`}
               >
                 {wf.name}
@@ -72,13 +63,12 @@ export function SwissAutomationSpec() {
         </div>
       </div>
 
-      {/* Selected Workflow Summary */}
-      <p className="mt-5 max-w-3xl text-sm leading-relaxed text-graphite">
+      <p className="mt-4 max-w-4xl text-sm leading-relaxed text-graphite">
         {activeWorkflow.summary}
       </p>
 
-      {/* 4-Stage Interactive Blueprint Pipeline */}
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 4-Stage Horizontal Pipeline */}
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {activeWorkflow.stages.map((stage, idx) => {
           const isCurrent = idx === activeStageIdx;
           return (
@@ -86,27 +76,25 @@ export function SwissAutomationSpec() {
               key={stage.id}
               type="button"
               onClick={() => setActiveStageIdx(idx)}
-              className={`group relative flex cursor-pointer flex-col justify-between border p-4 text-left transition-colors ${
+              className={`focus-on-cream group relative flex cursor-pointer flex-col justify-between rounded-[4px] border p-3.5 text-left transition-colors ${
                 isCurrent
-                  ? "border-crimson bg-sheet shadow-xs"
-                  : "border-obsidian/15 bg-sheet/80 hover:border-obsidian/45"
+                  ? "border-burgundy bg-sheet shadow-xs"
+                  : "border-[#8e6f54]/20 bg-sheet/80 hover:border-burgundy/50"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
                 <span
-                  className={`font-mono text-[11px] font-semibold tabular-nums ${
-                    isCurrent ? "text-crimson" : "text-graphite"
-                  }`}
+                  className={
+                    isCurrent ? "font-semibold text-burgundy" : "text-graphite"
+                  }
                 >
-                  STAGE 0{idx + 1}
+                  0{idx + 1}
                 </span>
-                <span className="font-mono text-[11px] text-graphite">
-                  {stage.tool}
-                </span>
+                <span className="text-graphite">{stage.tool}</span>
               </div>
 
-              <div className="mt-4">
-                <p className="font-sans text-sm font-semibold text-obsidian">
+              <div className="mt-3">
+                <p className="font-sans text-sm font-semibold text-oxblood-ink">
                   {stage.label}
                 </p>
                 <p className="mt-0.5 text-xs text-graphite">{stage.role}</p>
@@ -114,7 +102,7 @@ export function SwissAutomationSpec() {
 
               {idx < activeWorkflow.stages.length - 1 && (
                 <ArrowRight
-                  className="pointer-events-none absolute -right-2.5 top-1/2 z-10 hidden h-3.5 w-3.5 -translate-y-1/2 bg-desk text-obsidian lg:block"
+                  className="pointer-events-none absolute -right-2.5 top-1/2 z-10 hidden h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-[#f7f1e6] text-burgundy lg:block"
                   aria-hidden="true"
                 />
               )}
@@ -123,26 +111,24 @@ export function SwissAutomationSpec() {
         })}
       </div>
 
-      {/* Stage Execution Detail */}
-      <div className="mt-5 border-t border-obsidian/15 pt-4">
-        <p className="text-sm leading-relaxed text-obsidian">
-          <span className="font-mono text-xs font-semibold text-crimson uppercase">
-            {activeStage.label} —{" "}
-          </span>
-          <span className="text-graphite">{activeStage.detail}</span>
-        </p>
-      </div>
+      {/* Active Stage Detail */}
+      <p className="mt-4 border-t border-[#8e6f54]/18 pt-3.5 text-sm leading-relaxed text-oxblood-ink">
+        <strong className="font-semibold text-burgundy">
+          {activeStage.label}:{" "}
+        </strong>
+        <span className="text-graphite">{activeStage.detail}</span>
+      </p>
 
-      {/* Mandatory Synthetic Confidentiality Notice */}
-      <div className="mt-5 flex items-start gap-2.5 border border-obsidian/12 bg-warm px-4 py-3 text-xs leading-relaxed text-obsidian">
+      {/* Confidentiality Notice */}
+      <div className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-graphite">
         <ShieldAlert
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-crimson"
+          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-burgundy"
           aria-hidden="true"
         />
         <p>
-          <strong>Confidentiality Notice:</strong> Illustrative architecture
-          &amp; synthetic stage pattern only — proprietary banking thresholds,
-          internal schemas, partner details, and customer records are excluded.
+          Illustrative architecture pattern only — stages use anonymized
+          synthetic descriptions; proprietary banking thresholds, schemas, and
+          customer records are excluded.
         </p>
       </div>
     </div>

@@ -19,15 +19,54 @@ export interface FolderMeta {
   mobileStat: string;
   /** Back-tier folders sit slightly higher in the physical box cavity */
   tier: "tall" | "mid";
-  /** Tailwind surface + text classes strictly meeting WCAG AA/AAA */
+  /** Inner folder tab & sheet backing tokens (2-tone Burgundy 01/03/05 & Cream 02/04) */
   tabBgClass: string;
   tabInkClass: string;
   tabMetaClass: string;
   tabBorderClass: string;
   topAccentClass: string;
-  /** Hex swatch for subtle binding line inside the opened white sheet */
   accentHex: string;
+  /** Landing 3D box hover card copy & two-tone surface tokens */
+  hoverLabel: string;
+  hoverHeadline: string;
+  hoverDescription: string;
+  boxBgClass: string;
+  boxInkClass: string;
+  boxMetaClass: string;
+  boxDescClass: string;
+  boxBorderClass: string;
+  isDarkBoxSurface: boolean;
 }
+
+const BURGUNDY_TOKENS = {
+  tabBgClass: "bg-[#7f2320]",
+  tabInkClass: "text-linen",
+  tabMetaClass: "text-linen-soft",
+  tabBorderClass: "border border-[#5c1614]/45",
+  topAccentClass: "bg-[#7f2320]",
+  accentHex: "#7f2320",
+  boxBgClass: "bg-[#7f2320]",
+  boxInkClass: "text-linen",
+  boxMetaClass: "text-linen-soft",
+  boxDescClass: "text-linen-soft",
+  boxBorderClass: "border border-[#5c1614]/55",
+  isDarkBoxSurface: true,
+} as const;
+
+const CREAM_TOKENS = {
+  tabBgClass: "bg-[#f5ecd9]",
+  tabInkClass: "text-oxblood-ink",
+  tabMetaClass: "text-burgundy",
+  tabBorderClass: "border border-[#b9a287]/65",
+  topAccentClass: "bg-[#d4bfa0]",
+  accentHex: "#d4bfa0",
+  boxBgClass: "bg-[#f5ecd9]",
+  boxInkClass: "text-oxblood-ink",
+  boxMetaClass: "text-burgundy",
+  boxDescClass: "text-oxblood-ink",
+  boxBorderClass: "border border-[#b9a287]/65",
+  isDarkBoxSurface: false,
+} as const;
 
 export const FOLDERS: readonly FolderMeta[] = [
   {
@@ -36,16 +75,15 @@ export const FOLDERS: readonly FolderMeta[] = [
     keyHint: "1",
     label: "About Me",
     shortLabel: "About",
-    documentTitle: "Personnel Dossier & Biography",
+    documentTitle: "About Me",
     teaser: "MIS Graduate · Studio Dossier",
     mobileStat: "Profile & Bio",
     tier: "tall",
-    tabBgClass: "bg-sheet",
-    tabInkClass: "text-obsidian",
-    tabMetaClass: "text-graphite",
-    tabBorderClass: "border border-obsidian/15 border-t-[3px] border-t-crimson",
-    topAccentClass: "bg-crimson",
-    accentHex: "#C8102E",
+    ...BURGUNDY_TOKENS,
+    hoverLabel: "PERSONNEL DOSSIER & BIOGRAPHY",
+    hoverHeadline: "The person behind the work →",
+    hoverDescription:
+      "A quick look at my background, interests, and the way I approach data and automation.",
   },
   {
     id: "experience",
@@ -53,16 +91,15 @@ export const FOLDERS: readonly FolderMeta[] = [
     keyHint: "2",
     label: "Experience",
     shortLabel: "Experience",
-    documentTitle: "Verified Career Audit Ledger",
+    documentTitle: "Experience",
     teaser: "6 Roles · Superbank, Toyota, Kalbio, Sampoerna",
     mobileStat: "6 Roles",
     tier: "mid",
-    tabBgClass: "bg-manila",
-    tabInkClass: "text-obsidian",
-    tabMetaClass: "text-obsidian",
-    tabBorderClass: "border border-obsidian/15",
-    topAccentClass: "bg-manila",
-    accentHex: "#C9A27E",
+    ...CREAM_TOKENS,
+    hoverLabel: "CAREER RECORD",
+    hoverHeadline: "Real work, real environments →",
+    hoverDescription:
+      "Internships and collaborations across different industries, where I learned by building and solving real problems.",
   },
   {
     id: "projects",
@@ -70,16 +107,15 @@ export const FOLDERS: readonly FolderMeta[] = [
     keyHint: "3",
     label: "Projects",
     shortLabel: "Projects",
-    documentTitle: "Production Systems, Workflows & Archive",
+    documentTitle: "Projects",
     teaser: "3 Production Systems + 10 Archived Builds",
     mobileStat: "13 Builds",
     tier: "tall",
-    tabBgClass: "bg-crimson",
-    tabInkClass: "text-sheet",
-    tabMetaClass: "text-sheet/90",
-    tabBorderClass: "border border-crimson-dark/40",
-    topAccentClass: "bg-crimson",
-    accentHex: "#C8102E",
+    ...BURGUNDY_TOKENS,
+    hoverLabel: "FIELD WORK & BUILDS",
+    hoverHeadline: "Ideas turned into working products →",
+    hoverDescription:
+      "A collection of systems, dashboards, and workflows I designed and built from start to finish.",
   },
   {
     id: "skills",
@@ -87,16 +123,15 @@ export const FOLDERS: readonly FolderMeta[] = [
     keyHint: "4",
     label: "Skills",
     shortLabel: "Skills",
-    documentTitle: "Applied Capability Index",
+    documentTitle: "Skills",
     teaser: "4 Disciplines · SQL, n8n, Python, BI",
     mobileStat: "4 Disciplines",
     tier: "mid",
-    tabBgClass: "bg-buff",
-    tabInkClass: "text-obsidian",
-    tabMetaClass: "text-graphite",
-    tabBorderClass: "border border-obsidian/15",
-    topAccentClass: "bg-manila",
-    accentHex: "#C9A27E",
+    ...CREAM_TOKENS,
+    hoverLabel: "TOOLKIT & CAPABILITIES",
+    hoverHeadline: "The tools behind the results →",
+    hoverDescription:
+      "The technologies and methods I use to analyze, build, and automate.",
   },
   {
     id: "contact",
@@ -104,16 +139,15 @@ export const FOLDERS: readonly FolderMeta[] = [
     keyHint: "5",
     label: "Contact",
     shortLabel: "Contact",
-    documentTitle: "Direct Dispatch & Calling Card",
+    documentTitle: "Contact",
     teaser: "WhatsApp, Email, LinkedIn, GitHub & CV",
     mobileStat: "Direct Links",
     tier: "tall",
-    tabBgClass: "bg-obsidian",
-    tabInkClass: "text-sheet",
-    tabMetaClass: "text-manila",
-    tabBorderClass: "border border-sheet/25",
-    topAccentClass: "bg-obsidian",
-    accentHex: "#111111",
+    ...BURGUNDY_TOKENS,
+    hoverLabel: "OPEN CHANNEL",
+    hoverHeadline: "Let's work together →",
+    hoverDescription:
+      "Have an opportunity or a project in mind? Feel free to reach out.",
   },
 ] as const;
 
