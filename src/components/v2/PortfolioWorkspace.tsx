@@ -177,11 +177,8 @@ export function PortfolioWorkspace({ dossiers }: PortfolioWorkspaceProps) {
       dispatch({ type: "OPEN_FOLDER", folderId });
       pushHistory(next);
 
-      if (typeof window !== "undefined" && window.scrollY > 40) {
-        const reduced = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
-        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
     },
     [pushHistory]
