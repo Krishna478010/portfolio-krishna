@@ -7,8 +7,8 @@ import {
   useReducedMotion,
   useSpring,
 } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
-import { FOLDERS, type FolderId, type FolderMeta } from "@/data/folders";
+import { ArrowRight, Layers, X } from "lucide-react";
+import { FOLDERS, getFolderMeta, type FolderId, type FolderMeta } from "@/data/folders";
 import { PORTFOLIO_PROFILE } from "@/data/portfolio";
 
 interface BoxProps {
@@ -49,17 +49,17 @@ const DESKTOP: SceneConfig = {
 };
 
 const MOBILE: SceneConfig = {
-  W: 300,
-  H: 264,
-  D: 330,
-  F: 364,
-  tabH: 44,
-  tilt: -25,
-  perspective: 1450,
-  sceneH: 550,
-  worldTop: 185,
-  folderZ: [122, 62, 2, -58, -118],
-  liftHover: 0,
+  W: 318,
+  H: 256,
+  D: 290,
+  F: 360,
+  tabH: 42,
+  tilt: -24,
+  perspective: 1400,
+  sceneH: 542,
+  worldTop: 190,
+  folderZ: [108, 54, 0, -54, -108],
+  liftHover: 72,
 };
 
 /* Uniform folder tone: 01 = 03 = 05 (burgundy) and 02 = 04 (cream) */
@@ -195,6 +195,7 @@ function Folder3D({
   pulling,
   onHover,
   onPull,
+  onMobileTap,
   buttonRef,
 }: {
   folder: FolderMeta;
@@ -205,6 +206,7 @@ function Folder3D({
   pulling: boolean;
   onHover: (id: FolderId | null) => void;
   onPull: (id: FolderId) => void;
+  onMobileTap?: (id: FolderId) => void;
   buttonRef?: (el: HTMLButtonElement | null) => void;
 }) {
   const reducedMotion = useReducedMotion();
@@ -214,8 +216,8 @@ function Folder3D({
     variant === "desktop"
       ? { left: `calc(${idx * 20}% + 2px)`, width: "calc(20% - 4px)" }
       : idx % 2 === 0
-        ? { left: 0, width: "76%" }
-        : { right: 0, width: "76%" };
+        ? { left: 0, width: "68%" }
+        : { right: 0, width: "68%" };
 
   const y = pulling ? -c.F * 0.55 : lifted ? -c.liftHover : 0;
 
@@ -223,13 +225,26 @@ function Folder3D({
     <m.button
       ref={buttonRef}
       type="button"
-      onClick={() => onPull(folder.id)}
-      onMouseEnter={() => onHover(folder.id)}
-      onMouseLeave={() => onHover(null)}
-      onFocus={(e) => {
-        if (e.currentTarget.matches(":focus-visible")) onHover(folder.id);
+      onClick={() => {
+        if (variant === "mobile" && onMobileTap) {
+          onMobileTap(folder.id);
+        } else {
+          onPull(folder.id);
+        }
       }}
-      onBlur={() => onHover(null)}
+      onMouseEnter={() => {
+        if (variant === "desktop") onHover(folder.id);
+      }}
+      onMouseLeave={() => {
+        if (variant === "desktop") onHover(null);
+      }}
+      onFocus={(e) => {
+        if (variant === "desktop" && e.currentTarget.matches(":focus-visible"))
+          onHover(folder.id);
+      }}
+      onBlur={() => {
+        if (variant === "desktop") onHover(null);
+      }}
       aria-label={`Open ${folder.index} ${folder.label} folder — ${folder.hoverHeadline.replace(" →", "")}`}
       initial={false}
       animate={{ y, opacity: pulling ? 0.92 : 1 }}
@@ -323,6 +338,24 @@ function Folder3D({
             </span>
           </span>
         )}
+        {variant === "mobile" && (
+          <span className="relative block px-3.5 pt-2">
+            <span
+              className={`block font-mono text-[9.5px] font-medium tracking-[0.06em] uppercase transition-opacity duration-200 ${
+                lifted ? "opacity-100" : "opacity-0"
+              } ${folder.boxMetaClass}`}
+            >
+              {folder.hoverLabel}
+            </span>
+            <span
+              className={`mt-0.5 block font-sans text-[12.5px] font-semibold leading-snug transition-opacity duration-200 ${
+                lifted ? "opacity-100" : "opacity-0"
+              } ${folder.boxInkClass}`}
+            >
+              {folder.hoverHeadline}
+            </span>
+          </span>
+        )}
       </span>
 
       {/* Authentic Die-Cut Slanted Folder Tab Ear with 350gsm Bevel */}
@@ -374,7 +407,7 @@ function Folder3D({
           <span
             className={`relative font-mono text-[9.5px] whitespace-nowrap tabular-nums ${folder.boxMetaClass}`}
           >
-            {folder.mobileStat}
+            {lifted ? "Tap again" : "Tap"}
           </span>
         )}
       </span>
@@ -391,7 +424,14 @@ function ArchiveBoxScene({
   onOpenFolder,
   onOpenFullDossier,
   folderButtonRefs,
-}: BoxProps & { c: SceneConfig; variant: "desktop" | "mobile" }) {
+  mobilePeekId,
+  onMobilePeekChange,
+}: BoxProps & {
+  c: SceneConfig;
+  variant: "desktop" | "mobile";
+  mobilePeekId?: FolderId | null;
+  onMobilePeekChange?: (id: FolderId | null) => void;
+}) {
   const reducedMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<FolderId | null>(null);
   const [pullingId, setPullingId] = useState<FolderId | null>(null);
@@ -428,6 +468,14 @@ function ArchiveBoxScene({
     }
     setPullingId(id);
     window.setTimeout(() => onOpenFolder(id), 300);
+  };
+
+  const handleMobileTap = (id: FolderId) => {
+    if (mobilePeekId === id) {
+      pull(id);
+    } else {
+      onMobilePeekChange?.(id);
+    }
   };
 
   const isDesktop = variant === "desktop";
@@ -498,10 +546,15 @@ function ArchiveBoxScene({
               idx={idx}
               c={c}
               variant={variant}
-              lifted={hoveredId === folder.id}
+              lifted={
+                variant === "mobile"
+                  ? mobilePeekId === folder.id
+                  : hoveredId === folder.id
+              }
               pulling={pullingId === folder.id}
               onHover={setHoveredId}
               onPull={pull}
+              onMobileTap={variant === "mobile" ? handleMobileTap : undefined}
               buttonRef={
                 isDesktop && folderButtonRefs
                   ? (el) => {
@@ -613,27 +666,49 @@ function ArchiveBoxScene({
               </div>
             </div>
           ) : (
-            <div className="relative flex h-full flex-col justify-between px-4 pb-5 pt-4">
+            <div className="relative flex h-full flex-col justify-between px-5 pb-4 pt-4">
               <div className="pb-2">
-                <h1 className="text-emboss-title font-display text-[2.45rem] font-bold leading-[0.88] tracking-[-0.02em] text-oxblood-ink">
+                <h1 className="text-emboss-title font-display text-[2.65rem] font-bold leading-[0.88] tracking-[-0.02em] text-oxblood-ink">
                   PORTFOLIO
                 </h1>
                 <div
                   aria-hidden="true"
-                  className="mt-2.5 h-[1.5px] w-full bg-[#7d5d45]/30 shadow-[0_1px_0_rgba(255,253,248,0.85)]"
+                  className="mt-2 h-[1.5px] w-full bg-[#7d5d45]/30 shadow-[0_1px_0_rgba(255,253,248,0.85)]"
                 />
               </div>
 
-              <div className="pt-1">
-                <p className="text-letterpress-ink font-sans text-[15px] font-semibold leading-snug text-oxblood-ink">
+              <div>
+                <p className="text-letterpress-ink font-sans text-[15.5px] font-semibold leading-snug text-oxblood-ink">
                   {PORTFOLIO_PROFILE.fullName}
                 </p>
-                <p className="text-letterpress-ink mt-1 text-[12px] font-medium leading-snug text-oxblood-lit">
+                <p className="text-letterpress-ink mt-1 text-[12.5px] font-medium leading-snug text-oxblood-lit">
                   {PORTFOLIO_PROFILE.currentPositionLine}
                 </p>
                 <p className="text-letterpress-ink mt-1 text-[11px] leading-snug text-oxblood">
                   {PORTFOLIO_PROFILE.interestsLine}
                 </p>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => pull("projects")}
+                  className="focus-on-cream inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[4px] bg-gradient-to-b from-[#872622] to-[#711d1a] px-3 py-2 text-xs font-medium text-linen shadow-[inset_0_1px_0_rgba(255,232,222,0.32),0_1.5px_0_#440e0d] active:translate-y-[1px]"
+                >
+                  <span>Open Projects</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenFullDossier}
+                  className="focus-on-cream inline-flex cursor-pointer items-center justify-center gap-1 rounded-[4px] border border-[#7c5c44]/50 bg-gradient-to-b from-[#faf4e8] to-[#ede0cc] px-3 py-2 text-xs font-medium text-oxblood-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_1.5px_0_#c4ad8f] active:translate-y-[1px]"
+                >
+                  <Layers
+                    className="h-3.5 w-3.5 text-burgundy"
+                    aria-hidden="true"
+                  />
+                  <span>All</span>
+                </button>
               </div>
             </div>
           )}
@@ -651,6 +726,9 @@ export function PortfolioBoxStage({
   onOpenFullDossier,
   folderButtonRefs,
 }: BoxProps) {
+  const [mobilePeekId, setMobilePeekId] = useState<FolderId | null>(null);
+  const peekedFolder = mobilePeekId ? getFolderMeta(mobilePeekId) : null;
+
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-108px)] w-full max-w-6xl flex-col items-center justify-center overflow-x-clip px-4 pb-6 sm:px-6 min-[375px]:min-h-[calc(100dvh-64px)]">
       {/* Desktop / tablet: centered tactile 3D archival box with tall folders */}
@@ -666,34 +744,84 @@ export function PortfolioBoxStage({
         </div>
       </div>
 
-      {/* Mobile: deep drawer seen from above */}
-      <div className="w-full md:hidden">
-        <div className="origin-top max-[374px]:h-[483px] max-[374px]:scale-[0.84]">
+      {/* Mobile: Tactile Tap-to-Lift 3D Box + Interactive Folder Preview Card */}
+      <div className="w-full max-w-[390px] md:hidden">
+        <div className="origin-top max-[368px]:h-[440px] max-[368px]:scale-[0.88]">
           <ArchiveBoxScene
             c={MOBILE}
             variant="mobile"
             onOpenFolder={onOpenFolder}
             onOpenFullDossier={onOpenFullDossier}
+            mobilePeekId={mobilePeekId}
+            onMobilePeekChange={setMobilePeekId}
           />
         </div>
-        <div className="relative z-20 mt-2 flex items-center justify-between px-1 text-xs text-oxblood-ink">
-          <button
-            type="button"
-            onClick={onOpenFullDossier}
-            className="focus-on-cream inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 font-medium text-oxblood-ink underline decoration-burgundy/60 transition-colors hover:text-burgundy hover:decoration-burgundy"
-          >
-            <Layers className="h-3.5 w-3.5 text-burgundy" aria-hidden="true" />
-            <span>View all sections</span>
-          </button>
-          <a
-            href={PORTFOLIO_PROFILE.links.cvUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="focus-on-cream inline-flex min-h-[40px] items-center gap-1 font-medium text-oxblood-ink transition-colors hover:text-burgundy"
-          >
-            <span>Open CV</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
+
+        {/* Pulled Folder Preview Card on Touch Devices (replaces hover seamlessly) */}
+        <div className="relative z-20 mt-3">
+          {peekedFolder ? (
+            <m.div
+              key={peekedFolder.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className={`rounded-[8px] p-4 shadow-[0_8px_20px_rgba(48,26,14,0.14)] ${peekedFolder.boxBgClass} ${peekedFolder.boxInkClass} ${peekedFolder.boxBorderClass}`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p
+                  className={`font-mono text-[10.5px] font-medium tracking-[0.06em] uppercase ${peekedFolder.boxMetaClass}`}
+                >
+                  {peekedFolder.hoverLabel}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMobilePeekId(null)}
+                  aria-label="Close folder preview"
+                  className={`inline-flex h-6 w-6 items-center justify-center rounded-full opacity-75 transition-opacity hover:opacity-100 ${peekedFolder.boxInkClass}`}
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="mt-1 font-sans text-[15px] font-semibold leading-snug">
+                {peekedFolder.hoverHeadline}
+              </p>
+              <p
+                className={`mt-1 text-xs leading-relaxed ${peekedFolder.boxDescClass}`}
+              >
+                {peekedFolder.hoverDescription}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => onOpenFolder(peekedFolder.id)}
+                className={`mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[5px] px-4 py-2.5 text-xs font-semibold transition-opacity active:opacity-90 ${
+                  peekedFolder.isDarkBoxSurface
+                    ? "bg-linen text-oxblood-ink"
+                    : "bg-burgundy text-linen"
+                }`}
+              >
+                <span>Open {peekedFolder.label}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </m.div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-center gap-1.5 px-1">
+              {FOLDERS.map((folder) => (
+                <button
+                  key={folder.id}
+                  type="button"
+                  onClick={() => setMobilePeekId(folder.id)}
+                  className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-full px-3 py-1 font-display text-xs font-bold tracking-[0.05em] uppercase shadow-[0_1px_3px_rgba(48,26,14,0.10)] transition-transform active:scale-95 ${folder.boxBgClass} ${folder.boxInkClass} ${folder.boxBorderClass}`}
+                >
+                  <span className="font-mono text-[10px] opacity-80">
+                    {folder.index}
+                  </span>
+                  <span>{folder.shortLabel}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

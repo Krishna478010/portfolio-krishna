@@ -29,7 +29,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://krishna-portfolio.vercel.app"),
+  metadataBase: new URL("https://portfolio-krishna-brown.vercel.app"),
   title: {
     default: `${PORTFOLIO_PROFILE.fullName} — Portfolio Archive`,
     template: `%s · ${PORTFOLIO_PROFILE.fullName}`,
